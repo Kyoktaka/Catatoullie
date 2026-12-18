@@ -23,6 +23,24 @@ PImage mealCatSprite(String path){
   for(int i=0;i<w*h;i++)if(visited[i])src.pixels[i]=0;
   src.updatePixels();return trimSprite(src);
 }
+PImage mealCoatImage(int pose){
+  int coat=constrain(selectedCat,0,4);
+  if(mealCoatImages[coat][pose]!=null)return mealCoatImages[coat][pose];
+  PImage source=mealCoatImages[0][pose];if(source==null)return null;
+  PImage result=source.get();result.loadPixels();
+  for(int i=0;i<result.pixels.length;i++){
+    int p=result.pixels[i],alpha=p>>>24;if(alpha<=30)continue;
+    int r=p>>16&255,g=p>>8&255,b=p&255;
+    if(r<=g+7||g<=b+max(4,g/5)||r<45||g<14)continue;
+    int nr=r,ng=g,nb=b;
+    if(coat==1){nr=20+g*2/5;ng=26+g*7/10;nb=48+g*9/10;}
+    else if(coat==2){nr=87+g*87/100;ng=88+g*87/100;nb=89+g*87/100;}
+    else if(coat==3){nr=14+g/3;ng=15+g/3;nb=17+g/3;}
+    else if(coat==4){nr=55+g*83/100;ng=58+g*83/100;nb=64+g*83/100;}
+    result.pixels[i]=(alpha<<24)|(min(255,nr)<<16)|(min(255,ng)<<8)|min(255,nb);
+  }
+  result.updatePixels();mealCoatImages[coat][pose]=result;return result;
+}
 int queueMealMatte(int i,int[] pixels,boolean[] visited,int[] queue,int tail){
   int p=pixels[i];
   if(!visited[i]&&(isWhiteMatte(p)||((p>>16&255)<24&&(p>>8&255)<24&&(p&255)<24))){

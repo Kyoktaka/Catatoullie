@@ -76,7 +76,7 @@ void drawKitchenStorage(){
     int index=kitchenPage*6+slot;if(index>=ids.size())break;String id=ids.get(index);float[] b=kitchenStorageCard(slot);
     if(kitchenStorage==0){fill(0xffb08b6e,60);noStroke();rect(b[0],b[1],b[2],b[3],16);}
     if(id.equals(expectedKitchenSource)){noFill();stroke(0xffc08e3a);strokeWeight(3);rect(b[0]+8,b[1]+9,b[2]-16,b[3]-18,18);}
-    drawKitchenObject(id,b[0]+22,b[1]+15,b[2]-44,111);fittedLabel(preparedName(id),b[0]+b[2]/2,b[1]+140,17,b[2]-26,kitchenStorage==2?INK:0xffe8dcc7);
+    drawKitchenObject(id,b[0]+22,b[1]+15,b[2]-44,104);wrappedLabel(preparedName(id),b[0]+13,b[1]+123,b[2]-26,16,18,kitchenStorage==2?INK:0xffe8dcc7);
   }
   if(ids.isEmpty())fittedLabel("Nothing else needed from storage.",640,330,23,610,INK);
   button("<",350,570,70,37,kitchenPage>0);button(">",860,570,70,37,kitchenPage+1<pages);
@@ -84,12 +84,13 @@ void drawKitchenStorage(){
 }
 void drawKitchenNote(){
   initKitchenNavigationArt();
-  pushStyle();noStroke();fill(INK,135);rect(0,0,width,height);image(kitchenNoteImage,370,90,540,542);
+  pushStyle();noStroke();fill(INK,135);rect(0,0,GAME_WIDTH,GAME_HEIGHT);image(kitchenNoteImage,370,90,540,542);
   textFont(paperFonts[language]);fittedLabel("RECIPE",640,161,29,450,INK);
   for(int i=0;i<cooking.recipe.size();i++){
-    CookingModel.CookingStep step=cooking.recipe.get(i);boolean done=cooking.dequeued.contains(step.name);float y=249+i*81;
+    CookingModel.CookingStep step=cooking.recipe.get(i);boolean done=cooking.dequeued.contains(step.name);float y=218+i*75;
+    if(step==cooking.front()){fill(GOLD,180);noStroke();rect(400,y-8,480,66,8);}
     if(done)containImage(kitchenCheckmark,401,y-26,47,45);
-    fittedLabel(step.name,675,y-12,21,400,step==cooking.front()?0xff606c38:INK);
+    wrappedLabel(step.name,460,y-4,400,20,23,done?0xff35643d:INK);
   }
   button("CLOSE",926,100,150,44,true);popStyle();
 }
@@ -105,7 +106,7 @@ boolean kitchenSpatialMouse(){
     ArrayList<String> ids=kitchenStorageItems();
     if(hit(350,570,70,37)){kitchenPage=max(0,kitchenPage-1);return true;}
     if(hit(860,570,70,37)){kitchenPage=min(max(0,(ids.size()-1)/6),kitchenPage+1);return true;}
-    for(int slot=0;slot<6;slot++){int index=kitchenPage*6+slot;if(index>=ids.size())break;float[] b=kitchenStorageCard(slot);if(hit(b[0],b[1],b[2],b[3])){grabKitchenObject(ids.get(index));return true;}}
+    for(int slot=0;slot<6;slot++){int index=kitchenPage*6+slot;if(index>=ids.size())break;float[] b=kitchenStorageCard(slot);if(sensitiveHit(b[0],b[1],b[2],b[3])){grabKitchenObject(ids.get(index));return true;}}
     return true;
   }
   if(hit(1150,99,100,126)){kitchenNote=true;return true;}
@@ -116,7 +117,7 @@ boolean kitchenSpatialMouse(){
 
 void drawKitchenStove(){
   if(!stoveCloseupAttempted){stoveCloseupAttempted=true;stoveCloseup=asset("LEVEL2/Cook-ware/stove_clicked.jpg");}
-  pushStyle();noStroke();fill(INK,190);rect(0,0,width,height);containImage(stoveCloseup,290,130,700,450);
+  pushStyle();noStroke();fill(INK,190);rect(0,0,GAME_WIDTH,GAME_HEIGHT);containImage(stoveCloseup,290,130,700,450);
   button("CLOSE",1005,116,155,44,true);button("HEAT",535,510,210,54,true);popStyle();drawKitchenRightHand(920,585);
 }
 
@@ -132,7 +133,7 @@ void pauseTextButton(String text,float x,float y,float w,float h,boolean enabled
 
 boolean kitchenForegroundAtPointer(){
   preparedLayout.sync(cooking.prepared);
-  for(String id:cooking.prepared){float[] b=preparedLayout.bounds(id);if(hit(b[0],b[1],b[2],b[3]))return true;}
-  for(String id:cooking.equipment.keySet()){float[] b=kitchenEquipmentBounds(id);if(hit(b[0],b[1],b[2],b[3]))return true;}
+  for(String id:cooking.prepared){float[] b=preparedLayout.bounds(id);if(sensitiveHit(b[0],b[1],b[2],b[3]))return true;}
+  for(String id:cooking.equipment.keySet()){float[] b=kitchenEquipmentBounds(id);if(sensitiveHit(b[0],b[1],b[2],b[3]))return true;}
   return false;
 }

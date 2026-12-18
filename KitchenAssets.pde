@@ -2,6 +2,21 @@ HashMap<String,PImage> kitchenArt=new HashMap<String,PImage>();
 HashMap<String,String> kitchenPaths=new HashMap<String,String>();
 PImage kitchenBackground;
 boolean kitchenAssetsInitialized=false;
+PImage worldMealPreview;
+boolean worldMealPreviewAttempted=false;
+PImage worldPreview(int level){
+  if(level==0)return trashIcon;
+  if(level==1)return kitchenImage("dish_spaghetti");
+  if(!worldMealPreviewAttempted){worldMealPreviewAttempted=true;worldMealPreview=sprite("LEVEL3/cooked-food/cooked-burger.png");}
+  return worldMealPreview==null?kitchenImage("dish_burger"):worldMealPreview;
+}
+boolean worldLevelAvailable(int level){return level==0||level==1&&level2Unlocked()||level==2&&level2Unlocked()&&cooking.progressMask()==31;}
+void drawWorldPreview(int level,float x,float y,float w,float h){
+  pushStyle();boolean locked=!worldLevelAvailable(level);
+  if(locked)tint(170);containImage(worldPreview(level),x,y,w,h);noTint();
+  if(locked)containImage(lockImg,x+(w-65)/2,y+(h-85)/2,65,85);
+  popStyle();
+}
 String[] dishArtIds={"dish_spaghetti","dish_chicken","dish_lumpia","dish_pie","dish_burger"};
 void initKitchenAssets(){
   if(kitchenAssetsInitialized)return;

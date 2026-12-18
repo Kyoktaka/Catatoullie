@@ -143,14 +143,23 @@ public class KitchenSmokeTest {
     int originalWidth=app.width,originalHeight=app.height;
     for(int[] viewport:new int[][]{{1280,720},{1600,900},{1280,900}}){
       app.width=viewport[0];app.height=viewport[1];app.updateKitchenSceneGeometry();
-      float scale=Math.max(viewport[0]/2012f,viewport[1]/1258f),ox=(viewport[0]-2012*scale)/2,oy=(viewport[1]-1258*scale)/2;
+      float scale=Math.max(app.GAME_WIDTH/2012f,app.GAME_HEIGHT/1258f),ox=(app.GAME_WIDTH-2012*scale)/2,oy=(app.GAME_HEIGHT-1258*scale)/2;
       check(Math.abs(app.kitchenStationBounds(2)[1]-(oy+411*scale))<.01,"Fridge outline follows cover crop");
       float[][] landmarks={{935,890},{130,315},{1640,530}};
-      for(int station=0;station<3;station++)check(app.kitchenStationHit(station,ox+landmarks[station][0]*scale,oy+landmarks[station][1]*scale),"Physical storage landmark is clickable at each viewport");
+      for(int station=0;station<3;station++){
+        float fit=app.gameViewportScale(),x=ox+landmarks[station][0]*scale,y=oy+landmarks[station][1]*scale;
+        int px=Math.round((app.width-app.GAME_WIDTH*fit)/2+x*fit),py=Math.round((app.height-app.GAME_HEIGHT*fit)/2+y*fit);
+        check(app.kitchenStationHit(station,app.gamePointerX(px),app.gamePointerY(py)),"Physical storage landmark is clickable at each viewport");
+      }
       check(!app.kitchenStationHit(2,ox+1510*scale,oy+797*scale),"Fridge click region excludes the foreground counter");
       check(!app.kitchenStationHit(1,ox+250*scale,oy+140*scale),"Cupboard excludes wall above sloping door edge");
     }
     app.width=originalWidth;app.height=originalHeight;app.updateKitchenSceneGeometry();
+    app.cooking.equipment.put("pan","stove");
+    float[] stove=app.kitchenTarget("stove"),pan=app.kitchenEquipmentBounds("pan");
+    check(Math.abs((pan[0]+pan[2]/2)-(stove[0]+stove[2]/2))<.01,"Pan is centered over the stove burners");
+    check(pan[0]>=stove[0]&&pan[0]+pan[2]<=stove[0]+stove[2],"Pan stays within the stove width");
+    app.cooking.equipment.remove("pan");
   }
   static void checkLanguageDropdown(){
     app.screen=app.OPTIONS;int original=app.language;
@@ -204,9 +213,14 @@ public class KitchenSmokeTest {
     grabSource("board");drag(500,200);release(500,200);check(app.kitchenHeld.isEmpty()&&app.cooking.action()==first,"Wrong drop returns source without progress");
     grabSource("knife");float[] prep=app.kitchenTarget("prep");drag(600,580);release(600,580);check(app.cooking.action()==first,"Later action cannot be completed early");
     grabSource("board");click(45,570);check(app.kitchenPaused&&app.kitchenHeld.isEmpty(),"Pausing safely cancels held object");
-    int timer=app.cooking.remainingMs;app.cooking.tick(99999,app.kitchenPaused);check(app.cooking.remainingMs==timer,"Paused timer frozen");capture("paused");click(640,282);
+    int timer=app.cooking.remainingMs;app.cooking.tick(99999,app.kitchenPaused);check(app.cooking.remainingMs==timer,"Paused timer frozen");capture("paused");
+    app.sensitivity=1;click(803,625);check(Math.abs(app.sensitivity-1.1f)<.001,"Kitchen pause changes sensitivity immediately");
+    click(478,625);check(Math.abs(app.sensitivity-1)<.001,"Kitchen pause can restore normal sensitivity");
+    click(640,282);
     app.key='h';app.keyPressed();check(app.screen==app.COOK_TUTORIAL,"Help replays tutorial during a dish");
     app.g.beginDraw();app.lastTick=app.millis()-5000;app.draw();app.g.endDraw();check(app.cooking.remainingMs==timer,"Replayed tutorial freezes the real game clock");
+    click(1120,678);check(app.tutorialPage==1,"Tutorial replay reaches drag practice");
+    click(895,678);check(app.tutorialPage==2&&!app.tutorialDragging,"Practice can be skipped without a drag");
     click(100,678);check(app.screen==app.COOK_GAME&&app.cooking.action()==first&&app.cooking.remainingMs==timer,"Tutorial replay preserves attempt state and timer");
     app.key=PApplet.CODED;app.keyCode=java.awt.event.KeyEvent.VK_F3;app.keyPressed();check(app.fifoDebug,"F3 exposes FIFO debug overlay");capture("fifo-debug");app.keyPressed();
     completeDish();int finishedTimer=app.cooking.remainingMs;
@@ -233,7 +247,7 @@ public class KitchenSmokeTest {
     }
     // Entry cutscenes and a progress-only reset use actual button handlers.
     app.model.restoreProgress(31);app.screen=app.MENU;click(1100,465);
-    check(app.screen==app.CUTSCENE&&app.introDestination==app.WORLD_SELECT,"PLAY always opens intro before world selection");
+    check(app.screen==app.CUTSCENE&&app.introDestination==app.WORLD_SELECT&&app.introSeen,"First PLAY opens and records intro before world selection");
     app.finishCutscene();click(220,300);check(app.screen==app.CUTSCENE&&app.introDestination==app.LEVEL_SELECT,"Level 1 replay opens intro");
     app.finishCutscene();app.screen=app.WORLD_SELECT;click(620,300);
     check(app.screen==app.ENDING_MOVIE&&app.endingLevel==1,"Level 2 entry plays Level 1 ending first");app.finishEndingMovie();

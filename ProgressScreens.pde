@@ -25,12 +25,13 @@ void drawLevelRating(int level,float x,float y){
   fittedLabel(stars+" / 15  ·  "+tr(done?"COMPLETED":"IN PROGRESS"),x+12,y,13,245,GOLD);
 }
 void drawResetConfirmation(){
-  pushStyle();noStroke();fill(INK,225);rect(0,0,width,height);
+  pushStyle();noStroke();fill(INK,225);rect(0,0,GAME_WIDTH,GAME_HEIGHT);
   panel(310,220,660,280);title("RESET PROGRESS",640,265,28,INK);
   fittedLabel("Restart all levels. Keep all wardrobe rewards.",640,326,18,600,INK);
   button("CANCEL",400,408,220,46,true);button("RESET PROGRESS",660,408,220,46,true);popStyle();
 }
 void resetLevelProgress(){
+  introSeen=false;
   stopIntroMedia();stopEndingMovie();model=new GameModel();cooking=new CookingModel();meal=new MealModel();mealHeld=null;
   kitchenHeld="";kitchenPaused=false;paused=false;showHelp=false;resetPaws();
   placedOrder.clear();particles.clear();kitchenPops.clear();newReward=false;toastUntil=0;

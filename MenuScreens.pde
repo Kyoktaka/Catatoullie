@@ -38,31 +38,31 @@ void drawCustomize() {
       wardrobeCard(icons[index],names[index],242+(slot%4)*143,215+(slot/4)*142,index==selected,!owned[index]);
     }
     button("<",244,520,55,40,wardrobePage>0);
-    fittedLabel((wardrobePage+1)+" / "+ceil(icons.length/8.0),520,539,15,220,CREAM);
+    fittedLabel((wardrobePage+1)+" / "+ceil(icons.length/8.0),520,539,18,220,CREAM);
     button(">",753,520,55,40,(wardrobePage+1)*8<icons.length);
-    fittedLabel("Complete a trash can or dish to unlock wardrobe rewards.",526,586,15,553,MUTED);
+    fittedLabel("Complete a trash can or dish to unlock wardrobe rewards.",526,586,17,553,MUTED);
     menuPanel(852,137,396,473);title("YOUR CAT",1050,173,21,CREAM);
     catPreview(1050,490,230);rotationHint(1050,590);
     int[] colors={color(226,140,49),color(79,115,162),color(240,235,215),color(65,66,77),color(169,182,185)};
     for(int i=0;i<5;i++){
-      stroke(i==selectedCat?GOLD:color(92,100,111));strokeWeight(i==selectedCat?3:1);fill(colors[i]);rect(915+i*57,518,42,35,8);
+      stroke(i==selectedCat?GOLD:color(92,100,111));strokeWeight(i==selectedCat?3:1);fill(colors[i]);rect(915+i*57,518,42,35,4);
     }
-    fittedLabel(wardrobeColorNames[selectedCat],1050,565,14,320,CREAM);
+    fittedLabel(wardrobeColorNames[selectedCat],1050,565,18,320,CREAM);
   }else drawWardrobeMaps();
   assetButton(backBtn,"BACK TO MENU",34,646,250,47);
-  menuText("Your choices save automatically.",1244,671,14,menuMuted,false,RIGHT);popStyle();
+  menuText("Your choices save automatically.",1244,671,17,menuMuted,false,RIGHT);popStyle();
 }
 void wardrobeCategoryButton(String name,float x,float w,boolean active){
-  pushStyle();stroke(active?GOLD:MUTED);fill(active?GOLD:0xff263638);rect(x,156,w,43,7);
+  pushStyle();stroke(active?GOLD:MUTED);fill(active?GOLD:0xff263638);rect(x,156,w,43,4);
   fittedLabel(name,x+w/2,177,17,w-20,active?INK:CREAM);popStyle();
 }
 void wardrobeCard(PImage art,String name,float x,float y,boolean selected,boolean locked){
   pushStyle();stroke(selected?GOLD:0xff455454);strokeWeight(selected?2:1);
-  fill(selected?0xff494536:0xff263638);rect(x,y,135,128,12);
+  fill(selected?0xff494536:0xff263638);rect(x,y,135,128,4);
   if(locked)tint(255,85);containImage(art,x+30,y+10,75,70);noTint();
   if(art==null){noFill();stroke(MUTED);ellipse(x+67,y+43,28,28);line(x+57,y+53,x+77,y+33);}
   if(locked)containImage(lockImg,x+105,y+10,18,22);
-  fittedLabel(name,x+67,y+101,13,122,locked?MUTED:CREAM);
+  fittedLabel(name,x+67,y+101,16,122,locked?MUTED:CREAM);
   if(selected){noStroke();fill(GOLD);ellipse(x+120,y+114,5,5);}
   popStyle();
 }
@@ -71,7 +71,7 @@ void menuTab(String title, float x, float y, boolean selected) {
   stroke(selected ? GOLD : color(107, 114, 124));
   strokeWeight(selected ? 2 : 1);
   fill(selected ? GOLD : color(29, 38, 47, 238));
-  rect(x, y, 164, 60, 6);
+  rect(x, y, 164, 60, 4);
   menuTextFit(title, x+111, y+30, 18, selected ? INK : CREAM, true,92);
   float lift=hit(x,y,164,60)?-5:0;
   containImage(title.equals("CATS")?catsIcon:mapsIcon,x+9,y+7+lift,49,47);
@@ -81,7 +81,7 @@ void wardrobeSlot(PImage icon, String title, float x, float y, boolean selected,
   stroke(selected ? GOLD : color(92, 103, 114));
   strokeWeight(selected ? 3 : 1);
   fill(locked ? color(29, 35, 42) : selected ? color(95, 73, 40) : color(46, 55, 63));
-  rect(x, y, 100, 101, 5);
+  rect(x, y, 100, 101, 4);
   if (locked) {
     if (lockImg != null) menuFitImage(lockImg, x+30, y+14, 40, 47);
     else menuText("?", x+50, y+40, 30, menuMuted, true);
@@ -125,9 +125,7 @@ void drawWardrobeMaps() {
     stroke(77, 89, 102);
     strokeWeight(1);
     rect(tx, 210, 294, 289, 7);
-    if(i==0&&level2Unlocked())containImage(kitchenImage("dish_spaghetti"),tx+63,250,170,120);
-    else if(i==1&&cooking.progressMask()==31){initMealAssets();containImage(mealFood[0],tx+63,250,170,120);}
-    else if (lockImg != null) menuFitImage(lockImg, tx+113, 266, 68, 78);
+    drawWorldPreview(i+1,tx+63,250,170,120);
     menuText("LEVEL " + (i+2), tx+147, 425, 23, menuMuted, true);
     menuText(i==0?"Cooking Time":"Full Course Meal", tx+147, 458, 17, menuMuted, true);
     drawLevelRating(i+1,tx+147,482);
@@ -137,23 +135,23 @@ void drawWardrobeMaps() {
 
 void drawOptions() {
   pushStyle();sceneBackground(bg,185);title("OPTIONS",640,55,34,0xffe8dcc7);
-  stroke(0xffb08b6e);strokeWeight(1.5);fill(0xffe8dcc7);rect(268,100,744,452,24);
+  stroke(0xffb08b6e);strokeWeight(1.5);fill(0xffe8dcc7);rect(268,100,744,452,4);
   fill(0xff606c38,5);noStroke();for(int i=0;i<180;i++)ellipse(282+(i*71)%715,114+(i*97)%425,2,2);
   optionSlider("MUSIC","Background melody volume",0,musicVolume,optionSliderRows[0],round(musicVolume*100)+"%");
   optionSlider("SOUND EFFECTS","Buttons, paws, and cooking sounds",3,sfxVolume,optionSliderRows[3],round(sfxVolume*100)+"%");
   optionSlider("VFX","Ambient effects intensity",1,vfxAmount,optionSliderRows[1],round(vfxAmount*100)+"%");
-  optionSlider("SENSITIVITY","Paw pickup reach",2,(sensitivity-.5)/1.5,optionSliderRows[2],nf(sensitivity,1,1)+"x");
+  optionSlider("SENSITIVITY","Pickup and drop reach",2,(sensitivity-.5)/1.5,optionSliderRows[2],nf(sensitivity,1,1)+"x");
   drawLanguageSelector();
   button("RESTORE DEFAULTS",350,583,262,47,true);
   button("RESET PROGRESS",640,583,290,47,true);
   assetButton(backBtn,"BACK TO MENU",34,646,250,47);
-  fittedLabel("Changes apply immediately and save automatically.",784,670,14,700,MUTED);
+  fittedLabel("Changes apply immediately and save automatically.",784,670,17,700,MUTED);
   drawLanguageDropdown();if(confirmProgressReset)drawResetConfirmation();popStyle();
 }
 
 void optionSlider(String title, String subtitle, int index, float value, float y, String amount) {
-  menuTextFit(title, 303, y-9, 20, 0xff606c38, false,280);
-  menuTextFit(subtitle, 303, y+15, 13, 0xff606c38, false,275);
+  menuTextFit(title, 303, y-9, 20, 0xff43512c, false,280);
+  menuTextFit(subtitle, 303, y+15, 15, 0xff43512c, false,275);
   float start = 600;
   float end = 921;
   stroke(0xffb08b6e);
@@ -164,7 +162,7 @@ void optionSlider(String title, String subtitle, int index, float value, float y
   noStroke();
   fill(activeOptionSlider == index || hit(start-15, y-22, end-start+30, 44) ? 0xff8b9d83 : 0xff606c38);
   ellipse(lerp(start, end, constrain(value, 0, 1)), y, 24, 24);
-  menuText(amount, 962, y, 15, 0xff606c38, true);
+  menuText(amount, 962, y, 19, 0xff43512c, true);
 }
 
 void drawAchievements() {
@@ -181,13 +179,13 @@ void drawAchievements() {
 }
 void achievementCard(String name,String description,int progress,int target,float x,float y){
   boolean earned=progress>=target;
-  pushStyle();noStroke();fill(0xffe8dcc7);rect(x,y,520,193,24);
+  pushStyle();noStroke();fill(0xffe8dcc7);rect(x,y,520,193,4);
   fill(earned?0xff606c38:0xffb08b6e);ellipse(x+45,y+46,46,46);
   if(earned){stroke(0xffe8dcc7);strokeWeight(3);line(x+34,y+45,x+42,y+53);line(x+42,y+53,x+58,y+37);}
   else containImage(lockImg,x+33,y+30,24,31);
-  textFont(paperFonts[language]);fittedLabel(name,x+294,y+40,22,408,0xff606c38);
-  fittedLabel(description,x+260,y+91,16,472,0xff606c38);
-  fittedLabel(earned?"EARNED":progress+" / "+target,x+260,y+134,15,450,0xff606c38);
+  textFont(paperFonts[language]);fittedLabel(name,x+294,y+40,22,408,0xff43512c);
+  fittedLabel(description,x+260,y+91,16,472,0xff43512c);
+  fittedLabel(earned?"EARNED":progress+" / "+target,x+260,y+134,18,450,0xff43512c);
   noStroke();fill(0xffb08b6e);rect(x+25,y+163,470,8,4);
   fill(0xff606c38);if(progress>0)rect(x+25,y+163,470*constrain(progress/(float)target,0,1),8,4);popStyle();
 }
@@ -200,7 +198,7 @@ boolean menuMousePressed() {
   }
   if(beginAvatarDrag())return true;
   if (screen == MENU) {
-    if (hit(970, 435, 260, 61)) { playUiSound(); startCutscene(WORLD_SELECT); return true; }
+    if (hit(970, 435, 260, 61)) { playUiSound(); startMenuPlay(); return true; }
     if (hit(970, 519, 260, 61)) { playUiSound(); screen = OPTIONS; languageDropdownOpen=false; return true; }
     if (hit(970, 603, 260, 61)) { saveProgress(); exit(); return true; }
     if (hit(44, 636, 290, 51)) { playUiSound(); screen = CUSTOMIZE; return true; }
@@ -300,14 +298,14 @@ void menuPanel(float x, float y, float w, float h) {
   stroke(171, 185, 179, 220);
   strokeWeight(2);
   fill(22, 32, 36, 239);
-  rect(x, y, w, h, 9);
+  rect(x, y, w, h, 4);
 }
 
 void menuPill(String title, float x, float y, float w, float h) {
   noStroke();
   fill(INK, 210);
   rect(x, y, w, h, 4);
-  fittedLabel(title,x+w/2,y+h/2,13,w-20,CREAM);
+  fittedLabel(title,x+w/2,y+h/2,18,w-20,CREAM);
 }
 
 void menuFitImage(PImage icon, float x, float y, float w, float h) {

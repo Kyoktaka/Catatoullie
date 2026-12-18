@@ -51,18 +51,17 @@ void drawWorldSelect(){
   sceneBackground(bg,160);title("YOUR NEIGHBORHOOD",640,85,32,CREAM);
   for(int i=0;i<3;i++){
     float x=85+i*400;
-    if(i==0)containImage(trashIcon,x+90,213,130,172);
-    else if(i==1)containImage(kitchenImage("dish_spaghetti"),x+48,230,215,145);
-    else if(cooking.progressMask()==31){initMealAssets();containImage(mealFood[0],x+48,230,215,145);}else containImage(lockImg,x+122,250,65,85);
+    if(i==0)drawWorldPreview(i,x+90,213,130,172);
+    else drawWorldPreview(i,x+48,230,215,145);
     title("LEVEL "+(i+1),x+155,414,25,CREAM);
     fittedLabel(i==0?"Find the ingredients":i==1?"Cooking Time":"Full Course Meal",x+155,456,18,280,CREAM);
     drawLevelRating(i,x+155,554);
-    button("PLAY",x+40,480,230,39,i==0||i==1&&level2Unlocked()||i==2&&cooking.progressMask()==31);
+    button("PLAY",x+40,480,230,39,worldLevelAvailable(i));
   }
   button("MAIN MENU",35,652,220,44,true);
 }
 void drawCookingSelect(){
-  kitchenBackdrop(0);pushStyle();noStroke();fill(255,155);rect(0,0,width,height);
+  kitchenBackdrop(0);pushStyle();noStroke();fill(255,155);rect(0,0,GAME_WIDTH,GAME_HEIGHT);
   stroke(INK);strokeWeight(4);fill(0xfffbd522);rect(410,24,460,65);popStyle();
   title("LEVEL 2: COOKING TIME",640,57,30,INK);
   for(int i=0;i<5;i++){
@@ -86,23 +85,29 @@ String kitchenActionText(CookingModel.Action a){
   String item=preparedName(a.source),target=kitchenName(a.target);
   return phrase(a.mode==CookingModel.Mode.GESTURE?"Drag {0} to {1} once, then wait.":"Drag {0} to {1}.",item,target);
 }
+void drawKitchenTargetLabel(String id,float[] target){
+  float x=target[0]+target[2]/2,y=target[1]-18,w=min(290,target[2]+60);
+  pushStyle();noStroke();fill(INK,230);rect(x-w/2,y-16,w,32,3);
+  fittedLabel(kitchenName(id),x,y,18,w-16,CREAM);popStyle();
+}
 void drawKitchenGame(){
   kitchenBackdrop(12);syncKitchenSource();drawKitchenCounter();
-  pushStyle();noStroke();fill(0xffe8dcc7,240);rect(465,18,545,66,24);popStyle();
-  title("LEVEL 2  /  "+CookingModel.DISHES[max(0,cooking.dish)],737,39,23,INK);
-  fittedLabel(cooking.front()==null?"":cooking.front().name,737,65,16,510,0xff606c38);
+  pushStyle();stroke(INK);strokeWeight(2);fill(0xffe8dcc7,248);rect(465,18,545,72,3);noStroke();fill(GOLD);rect(465,85,545,5);popStyle();
+  pushStyle();textFont(headingFont);fittedLabel("LEVEL 2  /  "+CookingModel.DISHES[max(0,cooking.dish)],737,42,26,510,INK);popStyle();
+  fittedLabel(cooking.front()==null?"":cooking.front().name,737,70,19,510,0xff43512c);
   int seconds=(cooking.remainingMs+999)/1000;menuPanel(1054,18,206,66);
-  title(nf(seconds/60,2)+":"+nf(seconds%60,2),1157,48,30,cooking.remainingMs<60000?0xffff8070:CREAM);
+  title(nf(seconds/60,2)+":"+nf(seconds%60,2),1157,48,34,cooking.remainingMs<60000?0xffff8070:CREAM);
   drawKitchenStations();
-  button("II",20,551,58,41,true);button("?",88,551,58,41,true);button("MAIN MENU",20,605,256,39,true);
+  button("PAUSE",20,551,124,44,true);button("HELP",152,551,124,44,true);button("MAIN MENU",20,605,256,42,true);
   drawKitchenWork();drawKitchenGesture();
   CookingModel.Action a=cooking.action();
   if(a!=null){
     float[] target=kitchenTarget(a.target);pushStyle();noFill();stroke(GOLD);strokeWeight(3);rect(target[0],target[1],target[2],target[3],7);popStyle();
-    pushStyle();noStroke();fill(0xffe8dcc7,240);rect(465,93,545,71,24);popStyle();
-    fittedLabel(kitchenActionText(a),737,114,16,510,INK);
-    fittedLabel(kitchenName(a.target),target[0]+target[2]/2,target[1]-14,14,target[2]+60,CREAM);
-    fittedLabel(a.mode==CookingModel.Mode.GESTURE?(cooking.gesturing?kitchenGestureLabel(a):"Drag once, then wait."):a.mode==CookingModel.Mode.HEAT?(cooking.heating?"COOKING...":"HEAT"):"Click and hold. Drag to the gold outline.",737,145,14,510,0xff606c38);
+    pushStyle();stroke(INK);strokeWeight(2);fill(0xffe8dcc7,248);rect(465,98,545,94,3);popStyle();
+    String instruction=kitchenActionText(a);
+    float instructionSize=wrappedLines(instruction,20,505).size()<=2?20:18;
+    wrappedLabel(instruction,485,107,505,instructionSize,instructionSize+4,INK);
+    fittedLabel(a.mode==CookingModel.Mode.GESTURE?(cooking.gesturing?kitchenGestureLabel(a):"Drag once, then wait."):a.mode==CookingModel.Mode.HEAT?(cooking.heating?"COOKING...":"HEAT"):"Click and hold. Drag to the gold outline.",737,174,17,510,0xff43512c);
     if(a.mode==CookingModel.Mode.HEAT){
       button(cooking.heating?"COOKING...":"HEAT",309,494,167,39,!cooking.heating);
       if(cooking.heating){noStroke();fill(GOLD);rect(309,537,167*cooking.heatElapsed/(float)a.duration,7,3);
@@ -110,11 +115,16 @@ void drawKitchenGame(){
       }
     }
   }
+  if(cooking.dish==2&&cooking.dequeued.size()>=2){
+    pushStyle();noStroke();fill(0xffe8dcc7,245);rect(465,202,545,43,3);
+    fittedLabel(phrase("LUMPIA WRAPPED: {0} / 3",cooking.wrappedLumpia()),737,223,21,510,INK);popStyle();
+  }
   if(cooking.gesturing){
     CookingModel.Action active=cooking.action();pushStyle();noStroke();fill(0xff8b9d83);
-    rect(477,156,510*cooking.gestureElapsed/(float)active.duration,4,2);popStyle();
+    rect(477,188,510*cooking.gestureElapsed/(float)active.duration,4,1);popStyle();
   }
   drawPreparedShelf();
+  if(a!=null&&!(cooking.panHotOil&&a.target.equals("pan")))drawKitchenTargetLabel(a.target,kitchenTarget(a.target));
   if(!kitchenHeld.isEmpty())drawKitchenHeld();else drawKitchenRightHand(922,590);
   if(fifoDebug)drawFifoDebug();
   if(kitchenNote)drawKitchenNote();
@@ -124,10 +134,11 @@ void drawKitchenGame(){
 }
 float[] kitchenEquipmentBounds(String id){
   String location=cooking.equipment.get(id);float[] t=kitchenTarget(location==null?"prep":location.equals("prep")?id:location);
+  if("stove".equals(location)&&(id.equals("pan")||id.equals("pot")))return new float[]{t[0]+(t[2]-168)/2,t[1]-14,168,94};
   if(id.equals("board"))return new float[]{t[0],t[1]+17,t[2],67};
   if(id.equals("knife"))return new float[]{t[0]+t[2]-45,t[1]-4,45,80};
   if(id.equals("brush")||id.equals("fork"))return new float[]{t[0]+t[2]-43,t[1]-6,36,73};
-  return new float[]{t[0]+8,t[1]-10,min(t[2]-12,145),min(t[3]+15,108)};
+  return new float[]{t[0]+8,t[1]-10,min(t[2]-12,157),min(t[3]+15,112)};
 }
 void drawKitchenWork(){
   // All coordinates use the same window space as the aspect-preserving backdrop.
@@ -139,6 +150,10 @@ void drawKitchenWork(){
     drawKitchenObject(e.getKey(),b[0],b[1],b[2],b[3]);
     if(e.getKey().equals(expectedKitchenSource)){pushStyle();noFill();stroke(GOLD);strokeWeight(2);rect(b[0]-3,b[1]-3,b[2]+6,b[3]+6,6);popStyle();}
     if(cooking.contents.containsKey(e.getKey()))drawCookwareContents(e.getKey(),b);
+    if(cooking.panHotOil&&e.getKey().equals("pan")&&(cooking.action()==null||!cooking.action().target.equals("stove"))){
+      pushStyle();noStroke();fill(INK,235);rect(b[0]-22,b[1]-34,b[2]+44,28,8);
+      fittedLabel("Hot oil",b[0]+b[2]/2,b[1]-20,18,b[2]+32,CREAM);popStyle();
+    }
   }
   for(Map.Entry<String,String> e:cooking.work.entrySet()){
     if(e.getValue().equals(kitchenHeld)||CookingModel.isContainer(e.getKey()))continue;
@@ -151,6 +166,7 @@ void drawPreparedShelf(){
   preparedLayout.sync(cooking.prepared);if(cooking.prepared.isEmpty())return;
   pushStyle();noStroke();fill(0xff606c38,100);rect(294,607,654,10,4);
   fill(0xffb08b6e);rect(294,555,654,55,18);popStyle();
+  String labelId="";float labelCenter=640;boolean labelHovered=false;
   for(String id:cooking.prepared){
     if(id.equals(kitchenGestureFood()))continue;
     float[] b=preparedLayout.bounds(id);boolean active=id.equals(expectedKitchenSource),hover=hit(b[0],b[1],b[2],b[3]);
@@ -158,17 +174,24 @@ void drawPreparedShelf(){
     if(active||hover){noFill();stroke(active?0xffc08e3a:0xff8b9d83);strokeWeight(2);rect(b[0]+1,b[1]+7,b[2]-2,b[3]-5,16);}
     if(!id.equals(kitchenHeld)){fill(0xff606c38,40);noStroke();ellipse(b[0]+38,b[1]+53,60,8);drawKitchenObject(id,b[0]+3,b[1]+1,b[2]-6,b[3]-3);}
     popStyle();
-    if(hover||active){pushStyle();textFont(paperFonts[language]);fittedLabel(preparedName(id),b[0]+38,539,13,115,0xffe8dcc7);popStyle();}
+    if(hover||active&&!labelHovered){labelId=id;labelCenter=b[0]+38;labelHovered=hover;}
+  }
+  if(!labelId.isEmpty()){
+    pushStyle();textFont(paperFonts[language]);String name=preparedName(labelId);
+    float x=constrain(labelCenter-130,294,688),h=wrappedLines(name,16,240).size()*19+12;
+    noStroke();fill(0xffe8dcc7);rect(x,546-h,260,h,12);
+    wrappedLabel(name,x+10,552-h,240,16,19,INK);popStyle();
   }
 }
 void drawCookwareContents(String id,float[] b){
   // Contained food is represented by the surface of a mixture, never by a bottle or can.
-  pushStyle();noStroke();fill(0xffb77735,220);
+  pushStyle();noStroke();fill(cooking.panHotOil&&id.equals("pan")?0xffe5b443:0xffb77735,220);
   float surface=id.equals("pot")?.12:id.equals("bowl")?.32:.38;
   float depth=id.equals("pot")?.06:.14;
   ellipse(b[0]+b[2]*.5,b[1]+b[3]*surface,b[2]*.48,b[3]*depth);
-  int count=min(8,cooking.contents.get(id));
-  for(int i=0;i<count;i++){fill(i%2==0?0xffc66b3d:0xff8b9d83);ellipse(b[0]+b[2]*(.36+(i%4)*.09),b[1]+b[3]*(surface-.01+(i/4)*depth*.2),5,3);}
+  int count=cooking.panHotOil&&id.equals("pan")?max(0,min(8,cooking.contents.get(id)-1)):min(8,cooking.contents.get(id));
+  if(cooking.panHotOil&&id.equals("pan")&&count>0)containImage(kitchenImage("frying_chicken"),b[0]+b[2]*.25,b[1]+b[3]*.2,b[2]*.5,b[3]*.35);
+  else for(int i=0;i<count;i++){fill(i%2==0?0xffc66b3d:0xff8b9d83);ellipse(b[0]+b[2]*(.36+(i%4)*.09),b[1]+b[3]*(surface-.01+(i/4)*depth*.2),5,3);}
   popStyle();
 }
 void drawKitchenHeld(){
@@ -176,8 +199,9 @@ void drawKitchenHeld(){
   if(a!=null){float[] b=kitchenTarget(a.target);over=a.source.equals(kitchenHeld)&&hit(b[0],b[1],b[2],b[3]);}
   float x=mouseX+kitchenOffsetX,y=mouseY+kitchenOffsetY;
   pushStyle();noStroke();fill(INK,55);ellipse(x+kitchenHeldWidth/2,y+kitchenHeldHeight-4,kitchenHeldWidth*.75,14);popStyle();
-  drawKitchenRightHand(mouseX,mouseY);
+  drawKitchenHeldPaw(x+kitchenHeldWidth/2,y+kitchenHeldHeight/2,kitchenImage(kitchenHeld),kitchenHeldWidth,kitchenHeldHeight,false);
   drawKitchenObject(kitchenHeld,x,y,kitchenHeldWidth,kitchenHeldHeight);
+  drawKitchenHeldPaw(x+kitchenHeldWidth/2,y+kitchenHeldHeight/2,kitchenImage(kitchenHeld),kitchenHeldWidth,kitchenHeldHeight,true);
 }
 void drawKitchenCounter(){
   // Extend the foreground worktop under the preparation trays, with a perspective edge.
@@ -194,9 +218,10 @@ void drawFifoDebug(){
   fittedLabel("Last poll: "+cooking.lastDequeued,623,357,12,620,GOLD);
 }
 void drawKitchenPause(){
-  noStroke();fill(INK,210);rect(0,0,width,height);title("TAKE A PAWS",640,210,42,CREAM);
-  pauseTextButton("RESUME",475,264,330,47,true);pauseTextButton("RETRY DISH",475,333,330,47,true);pauseTextButton("MAIN MENU",475,402,330,47,true);
-  label("The countdown is paused.",640,500,18,CREAM);
+  noStroke();fill(INK,210);rect(0,0,GAME_WIDTH,GAME_HEIGHT);title("TAKE A PAWS",640,210,42,CREAM);
+  pauseTextButton("RESUME",475,264,330,47,true);pauseTextButton("RETRY DISH",475,333,330,47,true);pauseTextButton("MAIN MENU",475,402,330,47,true);pauseTextButton("TUTORIAL",475,471,330,47,true);
+  label("The countdown is paused.",640,559,21,CREAM);
+  drawStageSensitivity(450,601);
 }
 String[] tutorialTitles={"Welcome to your kitchen","Click and drag","Follow the recipe","First step, then the next","Five minutes per dish"};
 String[] tutorialBodies={"Open the cupboard, drawers, or fridge to take an item.","Open the cupboard. Drag the chopping board to the gold work area.","Click the paper to read your recipe. Follow the highlighted action.","Finish the first cooking stage before the next one becomes available.","The timer begins after this tutorial. Pause whenever you need a break."};
@@ -208,37 +233,43 @@ void drawKitchenTutorial(){
   float[] focus=tutorialPage==0?kitchenStationBounds(0):tutorialPage==1?(kitchenStorage==1?kitchenStorageCard(0):kitchenStationBounds(1)):tutorialPage==4?new float[]{1054,110,206,66}:new float[]{1150,99,100,126};
   pushStyle();noFill();stroke(GOLD);strokeWeight(3);
   if(tutorialPage==0)drawKitchenStationOutline(0);else if(tutorialPage==1&&kitchenStorage<0)drawKitchenStationOutline(1);
-  else rect(focus[0],focus[1],focus[2],focus[3],16);popStyle();
-  pushStyle();noStroke();fill(0xffe8dcc7);rect(15,5,1250,88,24);popStyle();
-  title(tutorialTitles[tutorialPage],640,27,25,INK);fittedLabel(tutorialBodies[tutorialPage],640,64,18,1200,INK);
+  else rect(focus[0],focus[1],focus[2],focus[3],3);popStyle();
+  pushStyle();stroke(INK);strokeWeight(2);fill(0xffe8dcc7);rect(15,5,1250,88,3);popStyle();
+  title(tutorialTitles[tutorialPage],640,27,29,INK);fittedLabel(tutorialBodies[tutorialPage],640,64,21,1200,INK);
   if(tutorialPage==1){
     float[] target=kitchenTarget("prep");pushStyle();noFill();stroke(GOLD);strokeWeight(3);rect(target[0],target[1],target[2],target[3],12);popStyle();
-    if(tutorialDragging){drawKitchenRightHand(mouseX,mouseY);drawKitchenObject("board",mouseX-90,mouseY-28,180,58);}
+    if(tutorialDragging){drawKitchenHeldPaw(mouseX,mouseY,kitchenImage("board"),180,58,false);drawKitchenObject("board",mouseX-90,mouseY-28,180,58);drawKitchenHeldPaw(mouseX,mouseY,kitchenImage("board"),180,58,true);}
     else drawKitchenRightHand(kitchenStorage>=0?constrain(mouseX,330,980):922,kitchenStorage>=0?constrain(mouseY,185,605):590);
     if(tutorialPractice){drawKitchenObject("board",target[0],target[1],target[2],target[3]);fittedLabel("Well done!",640,590,22,360,CREAM);}
   }else drawKitchenRightHand(922,590);
-  button("SKIP",36,656,200,44,true);button(tutorialPage==4?"START COOKING":"NEXT",1020,656,224,44,tutorialPage!=1||tutorialPractice);
-  label((tutorialPage+1)+" / 5",640,680,18,CREAM);
+  button("SKIP",36,656,200,44,true);
+  if(tutorialPage==1&&!tutorialPractice)button("SKIP PRACTICE",790,656,205,44,true);
+  button(tutorialPage==4?"START COOKING":"NEXT",1020,656,224,44,tutorialPage!=1||tutorialPractice);
+  label((tutorialPage+1)+" / 5",640,680,21,CREAM);
 
 }
 void drawCookingSuccess(){
-  kitchenBackdrop(0);pushStyle();noStroke();fill(255,170);rect(0,0,width,height);popStyle();boolean all=cooking.progressMask()==31;
+  kitchenBackdrop(0);pushStyle();noStroke();fill(255,170);rect(0,0,GAME_WIDTH,GAME_HEIGHT);popStyle();boolean all=cooking.progressMask()==31;
   victorySign(all?"LEVEL 2 COMPLETE!":"DISH COMPLETE!",CookingModel.DISHES[cooking.dish]);
   containImage(kitchenImage(dishArtIds[cooking.dish]),75,267,280,210);
   for(int i=0;i<3;i++){pushStyle();if(i>=cooking.lastStars)tint(100);containImage(starImg,487+i*105,317,96,85);popStyle();}
   drawCookingRewards();
-  victoryButton(all?"NEXT LEVEL":"NEXT DISH",458,521,364,48,true);victoryButton("DISHES",458,584,170,42,true);victoryButton("MAIN MENU",647,584,175,42,true);
+  victoryButton(all?"NEXT LEVEL":"NEXT DISH",458,521,364,48,true);
+  victoryButton("RETRY DISH",360,584,170,42,true);victoryButton("DISHES",555,584,170,42,true);victoryButton("MAIN MENU",750,584,170,42,true);
 }
 
 void drawCookingTimeout(){
   kitchenBackdrop(155);panel(375,171,530,362);title("TIME'S UP!",640,229,38,INK);
-  label("A fresh attempt gives you five minutes.",640,303,18,INK);
+  label("A fresh attempt gives you five minutes.",640,303,21,INK);
   button("RETRY DISH",467,359,346,48,true);button("MAIN MENU",467,433,346,48,true);
 }
 boolean kitchenMousePressed(){
   if(screen==COOK_LOADING){if(hit(32,658,200,42))openWorldSelection();return true;}
   if(screen==ENDING_MOVIE){if(hit(1020,660,220,43))finishEndingMovie();return true;}
-  if(screen==WORLD_SELECT){for(int i=0;i<3;i++)if(hit(85+i*400,175,310,360)){if(i==0)startCutscene();else startEndingMovie(i);return true;}if(hit(35,652,220,44))goMenu();return true;}
+  if(screen==WORLD_SELECT){for(int i=0;i<3;i++)if(hit(85+i*400,175,310,360)){
+    if(!worldLevelAvailable(i)){notifyPlayer(tr(i==1?"Complete all five Level 1 searches first.":"Complete all five Level 2 dishes first."));return true;}
+    if(i==0)startCutscene();else startEndingMovie(i);return true;
+  }if(hit(35,652,220,44))goMenu();return true;}
   if(screen==LEVEL3_ENTRY)return mealMousePressed();
   if(screen==COOK_SELECT){
     if(hit(32,658,200,42)){openWorldSelection();return true;}
@@ -246,6 +277,7 @@ boolean kitchenMousePressed(){
   }
   if(screen==COOK_TUTORIAL){
     if(hit(36,656,200,44)){finishKitchenTutorial();kitchenStorage=-1;return true;}
+    if(tutorialPage==1&&!tutorialPractice&&hit(790,656,205,44)){kitchenStorage=-1;tutorialDragging=false;kitchenHeld="";tutorialPage++;return true;}
     if(hit(1020,656,224,44)&&(tutorialPage!=1||tutorialPractice)){kitchenStorage=-1;if(tutorialPage==4)finishKitchenTutorial();else tutorialPage++;return true;}
     if(tutorialPage==1&&!tutorialPractice){
       if(kitchenStorage==1){
@@ -258,15 +290,16 @@ boolean kitchenMousePressed(){
   }
   if(screen==COOK_SUCCESS){
     if(hit(458,521,364,48)){if(cooking.progressMask()==31)startEndingMovie(2);else startCooking(cooking.dish+1);}
-    else if(hit(458,584,170,42))openCookingSelection();else if(hit(647,584,175,42))goMenu();return true;
+    else if(hit(360,584,170,42))startCooking(cooking.dish);
+    else if(hit(555,584,170,42))openCookingSelection();else if(hit(750,584,170,42))goMenu();return true;
   }
   if(screen==COOK_TIMEOUT){if(hit(467,359,346,48))startCooking(cooking.dish);else if(hit(467,433,346,48))goMenu();return true;}
   if(screen!=COOK_GAME)return false;
-  if(kitchenPaused){if(hit(475,264,330,47)){kitchenPaused=false;lastTick=millis();}else if(hit(475,333,330,47))startCooking(cooking.dish);else if(hit(475,402,330,47))goMenu();return true;}
+  if(kitchenPaused){if(stageSensitivityMouse(450,601))return true;if(hit(475,264,330,47)){kitchenPaused=false;lastTick=millis();}else if(hit(475,333,330,47))startCooking(cooking.dish);else if(hit(475,402,330,47))goMenu();else if(hit(475,471,330,47)){kitchenPaused=false;tutorialReplay=true;tutorialPage=0;tutorialPractice=false;screen=COOK_TUTORIAL;}return true;}
   if((kitchenStorage>=0||kitchenNote||kitchenStove)&&kitchenSpatialMouse())return true;
-  if(hit(20,551,58,41)){kitchenHeld="";kitchenPaused=true;return true;}
-  if(hit(88,551,58,41)){kitchenHeld="";tutorialReplay=true;tutorialPage=0;tutorialPractice=false;screen=COOK_TUTORIAL;return true;}
-  if(hit(20,605,256,39)){goMenu();return true;}
+  if(hit(20,551,124,44)){kitchenHeld="";kitchenPaused=true;return true;}
+  if(hit(152,551,124,44)){kitchenHeld="";tutorialReplay=true;tutorialPage=0;tutorialPractice=false;screen=COOK_TUTORIAL;return true;}
+  if(hit(20,605,256,42)){goMenu();return true;}
   if(hit(309,494,167,39)&&cooking.action()!=null&&cooking.action().mode==CookingModel.Mode.HEAT){cooking.startHeat();return true;}
   CookingModel.Action active=cooking.action();
   if(active!=null&&active.mode==CookingModel.Mode.HEAT){
@@ -275,16 +308,16 @@ boolean kitchenMousePressed(){
   if(cooking.gesturing)return true;
   // Prepared trays are above the tool surfaces and take pointer priority.
   preparedLayout.sync(cooking.prepared);
-  for(String id:cooking.prepared){if(id.equals(kitchenGestureFood()))continue;float[] b=preparedLayout.bounds(id);if(hit(b[0],b[1],b[2],b[3])){grabKitchenObject(id);return true;}}
+  for(String id:cooking.prepared){if(id.equals(kitchenGestureFood()))continue;float[] b=preparedLayout.bounds(id);if(sensitiveHit(b[0],b[1],b[2],b[3])){grabKitchenObject(id);return true;}}
   // Pick tools up where they were placed; no trip back to storage for each chop.
   CookingModel.Action expected=cooking.action();
   if(expected!=null&&cooking.equipment.containsKey(expected.source)){
     float[] b=kitchenEquipmentBounds(expected.source);
-    if(hit(b[0],b[1],b[2],b[3])){grabKitchenObject(expected.source);return true;}
+    if(sensitiveHit(b[0],b[1],b[2],b[3])){grabKitchenObject(expected.source);return true;}
   }
   for(String tool:cooking.equipment.keySet()){
     float[] b=kitchenEquipmentBounds(tool);
-    if(hit(b[0],b[1],b[2],b[3])&&!tool.equals("board")){grabKitchenObject(tool);return true;}
+    if(sensitiveHit(b[0],b[1],b[2],b[3])&&!tool.equals("board")){grabKitchenObject(tool);return true;}
   }
 
   kitchenSpatialMouse();
@@ -308,14 +341,14 @@ void kitchenMouseDragged(){
 }
 void kitchenMouseReleased(){
   if(screen==COOK_TUTORIAL&&tutorialDragging){
-    tutorialDragging=false;float[] t=kitchenTarget("prep");if(hit(t[0],t[1],t[2],t[3])&&dist(mouseX,mouseY,kitchenGrabX,kitchenGrabY)>30)tutorialPractice=true;return;
+    tutorialDragging=false;float[] t=kitchenTarget("prep");if(sensitiveHit(t[0],t[1],t[2],t[3])&&dist(mouseX,mouseY,kitchenGrabX,kitchenGrabY)>30)tutorialPractice=true;return;
   }
   if(screen!=COOK_GAME||kitchenPaused||kitchenHeld.isEmpty())return;
   kitchenTravel=max(kitchenTravel,dist(mouseX,mouseY,kitchenGrabX,kitchenGrabY));
   int now=millis();cooking.tick(max(0,now-lastTick),false);lastTick=now;
   CookingModel.Action a=cooking.action();boolean accepted=false;
   if(a!=null&&!cooking.failed){float[] t=kitchenTarget(a.target);
-    if(kitchenTravel>12&&hit(t[0],t[1],t[2],t[3]))accepted=cooking.perform(kitchenHeld,a.target,kitchenTravel>12);
+    if(kitchenTravel>12&&sensitiveHit(t[0],t[1],t[2],t[3]))accepted=cooking.perform(kitchenHeld,a.target,kitchenTravel>12);
   }
   if(accepted){if(a.mode!=CookingModel.Mode.GESTURE)kitchenDropPop(kitchenHeld,mouseX,mouseY);burst(mouseX,mouseY,12,GOLD);playCookingSound(a.mode==CookingModel.Mode.GESTURE);syncKitchenSource();}
   else notifyPlayer("Follow the highlighted cooking action.");

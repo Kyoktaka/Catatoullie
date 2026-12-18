@@ -11,7 +11,7 @@ The archive contains still images and two MP3s; no frame animation sequences wer
 | `Cook-ware/FlatPan.png` | PNG, 677 x 369, RGBA | tray |
 | `Cook-ware/fork.png` | PNG, 500 x 500, RGBA | fork |
 | `Cook-ware/pan.png` | PNG, 478 x 522, RGBA | Retained source / alternate |
-| `Cook-ware/pan_outside cooking.png` | PNG, 632 x 395, RGBA | pan |
+| `Cook-ware/pan_outside cooking.png` | PNG, 1586 x 992, RGBA | pan |
 | `Cook-ware/pan_when_cooking.png` | PNG, 478 x 522, RGBA | Retained source / alternate |
 | `Cook-ware/Plates.png` | PNG, 158 x 158, RGBA | plate |
 | `Cook-ware/PLAY__Animated__20261018_121256_0000-removebg-preview.png` | PNG, 509 x 123, RGBA | board |

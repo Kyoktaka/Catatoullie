@@ -24,7 +24,7 @@ public class CookingRecipes {
       s=step(m,"Marinate the chicken");drop(s,"bowl","prep");drop(s,"buttermilk","bowl");drop(s,"chicken","bowl","marinated_chicken",false);
       s=step(m,"Bread the chicken");drop(s,"bowl","prep");for(String id:new String[]{"flour","cornstarch","salt","garlic_powder","pepper"})drop(s,id,"bowl");gesture(s,"spoon","bowl","seasoned_flour");drop(s,"tray","prep");drop(s,"seasoned_flour","tray","",true);drop(s,"marinated_chicken","tray","coated_chicken",true);
       s=step(m,"Heat the oil");pan(s);heat(s,"hot_oil");
-      s=step(m,"Fry the chicken");drop(s,"pan","stove");drop(s,"hot_oil","pan","",true);drop(s,"coated_chicken","pan","frying_chicken",true);heat(s,"fried_chicken");
+      s=step(m,"Fry the chicken");drop(s,"coated_chicken","pan","frying_chicken",true);heat(s,"fried_chicken");
       s=step(m,"Plate and serve");drop(s,"strainer","prep");drop(s,"fried_chicken","strainer","drained_chicken",true);serve(s,"drained_chicken","dish_chicken");
     }else if(dish==2){
       s=step(m,"Prepare the vegetables");setup(s);chop(s,"white_onion","diced_white_onion");chop(s,"carrot","diced_carrot");chop(s,"garlic","chopped_garlic");chop(s,"scallions","chopped_scallions");

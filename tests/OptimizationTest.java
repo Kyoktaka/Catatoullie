@@ -40,7 +40,9 @@ public class OptimizationTest {
     check(app.model.top()==top&&app.model.pile.size()==12,"Pause preserves the logical stack");
     app.clock+=5000;press(600,275);check(!app.paused&&app.lastTick==app.clock,"Resume excludes paused wall time");
     search();app.activePaw=0;press(1170,40);check(app.showHelp&&app.activePaw<0,"Help cancels paw capture");
-    app.clock+=3000;press(600,540);check(!app.showHelp&&app.lastTick==app.clock,"Closing help resets timer origin");
+    int remaining=app.model.remainingMs;app.clock+=3000;
+    for(int page=1;page<=3;page++){press(930,568);check(app.showHelp&&app.helpPage==page,"Help advances one page without resuming search");}
+    press(930,568);check(!app.showHelp&&app.lastTick==app.clock&&app.model.remainingMs==remaining,"Closing help resets timer origin");
     app.model.restoreProgress(31);app.cooking.tutorialSeen=true;app.startCooking(0);app.advanceKitchenLoading(app.KITCHEN_LOADING_MS);
     app.kitchenStorage=2;press(45,570);check(!app.kitchenPaused&&app.kitchenStorage==2,"Storage blocks clicks through to Pause");
     app.startCooking(0);app.advanceKitchenLoading(app.KITCHEN_LOADING_MS);app.kitchenNote=true;press(100,625);check(app.screen==app.COOK_GAME&&app.kitchenNote,"Recipe modal blocks clicks through to Main Menu");
@@ -56,6 +58,13 @@ public class OptimizationTest {
     check(app.particles.isEmpty(),"Particle lifetime follows elapsed time after a frame stall");
     MissingArt missing=new MissingArt();initialize(missing);missing.initKitchenAssets();int requests=missing.requests;missing.initKitchenAssets();
     check(missing.requests==requests,"Missing kitchen background is attempted once");
+    app.g.beginDraw();
+    java.util.ArrayList<String> lines=app.wrappedLines("Readable ingredient label",18,150);
+    check(lines==app.wrappedLines("Readable ingredient label",18,150),"Unchanged wrapping reuses measured lines");
+    check(lines!=app.wrappedLines("Readable ingredient label",18,300),"Wrap cache distinguishes widths");
+    app.textFont(app.headingFont);check(lines!=app.wrappedLines("Readable ingredient label",18,150),"Wrap cache distinguishes fonts");
+    app.g.endDraw();
+    missing.worldPreview(2);requests=missing.requests;check(missing.worldPreview(2)==null&&missing.requests==requests,"Missing optional preview and fallback are cached safely");
     missing.initKitchenNavigationArt();requests=missing.requests;missing.initKitchenNavigationArt();check(missing.requests==requests,"Missing navigation art is attempted once");
     app.model=new GameModel();app.cooking=new CookingModel();app.wardrobe=new WardrobeInventory();
     Files.writeString(Paths.get(app.progressPath()),"{\"version\":6,\"completed\":31,\"stars\":[3,\"broken\",3],\"cat\":4,\"rewards\":[null],\"music\":0.2,\"sfx\":0.4,\"cookingCompleted\":31,\"mealCompleted\":true,\"mealStars\":2}");

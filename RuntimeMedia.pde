@@ -15,6 +15,21 @@ int introLastProgressAt;
 float introLastPosition = -1;
 final int STORY_PAGE_MS = 3800;
 GentleAudio gentleAudio;
+HashMap<Movie,org.freedesktop.gstreamer.Element> movieVolumeFilters=new HashMap<Movie,org.freedesktop.gstreamer.Element>();
+float lastMovieMusicVolume=Float.NaN;
+void configureMovieAudio(Movie movie){
+  if(movie==null||movieVolumeFilters.containsKey(movie))return;
+  org.freedesktop.gstreamer.Element volume=org.freedesktop.gstreamer.ElementFactory.make("volume","catatoullie-volume-"+System.identityHashCode(movie));
+  try{
+    volume.set("volume",(double)constrain(musicVolume,0,1));
+    movie.playbin.set("audio-filter",volume);movieVolumeFilters.put(movie,volume);
+  }catch(Throwable unavailable){volume.dispose();throw new RuntimeException("Movie audio filter unavailable",unavailable);}
+}
+void updateMovieMusicVolume(){
+  if(lastMovieMusicVolume==musicVolume)return;
+  lastMovieMusicVolume=musicVolume;
+  for(org.freedesktop.gstreamer.Element filter:movieVolumeFilters.values())filter.set("volume",(double)constrain(musicVolume,0,1));
+}
 
 void initMedia() {
   for (int i = 0; i < introStory.length; i++) {
@@ -28,6 +43,7 @@ void initMedia() {
 }
 
 void startIntroMedia() {
+  if(introMediaActive)stopIntroMedia();
   introStarted = millis();
   introLastProgressAt = introStarted;
   introLastPosition = -1;
@@ -38,16 +54,15 @@ void startIntroMedia() {
     introMovieAttempted = true;
     try {
       String source=introSource();
-      if(source.length()>0){introLoadedSource=source;introMovie=new Movie(this,source);}
+      if(source.length()>0){introLoadedSource=source;introMovie=new Movie(this,source);configureMovieAudio(introMovie);}
     }
     catch (Throwable unavailableVideo) {
       println("The intro is using the illustrated story (video decoder unavailable).");
-      introMovie = null;
+      Movie failed=introMovie;introMovie=null;disposeMovie(failed);
     }
   }
   if (introMovie != null) {
     try {
-      introMovie.volume(constrain(musicVolume, 0, 1));
       introMovie.play();
       introUsesMovie = true;
     }
@@ -83,6 +98,8 @@ void resetIntroLanguage(){
 void stopIntroMedia() {
   introMediaActive = false;
   if (introMovie != null) {
+    // Some Windows video sinks share the process audio-session volume with Java Sound.
+    // Stop the movie without setting its volume to zero, which can mute every game sound.
     try { introMovie.stop(); }
     catch (Throwable unavailableVideo) { /* The story fallback needs no decoder. */ }
   }
@@ -140,26 +157,23 @@ void drawIntroMedia() {
     frame = introStory[page];
   }
   if (frame != null && frame.width > 0) {
-    float fit = min(width / (float)frame.width, height / (float)frame.height);
+    float fit = min(GAME_WIDTH / (float)frame.width, GAME_HEIGHT / (float)frame.height);
     float w = frame.width * fit, h = frame.height * fit;
     pushStyle();
     imageMode(CORNER);
     noTint();
-    image(frame, (width - w) / 2, (height - h) / 2, w, h);
+    image(frame, (GAME_WIDTH - w) / 2, (GAME_HEIGHT - h) / 2, w, h);
     popStyle();
   }
 }
 
 void setMusicVolume(float volume) {
   musicVolume = constrain(volume, 0, 1);
-  if (introMovie != null && introUsesMovie) {
-    try { introMovie.volume(musicVolume); }
-    catch (Throwable unavailableVideo) { }
-  }
   updateMusic();
 }
 
 void updateMusic() {
+  updateMovieMusicVolume();
   updateKitchenMusic();
   updateMealMusic();
   if (gentleAudio != null) {
@@ -214,7 +228,7 @@ public class GentleAudio implements Runnable {
     try {
       AudioFormat format = new AudioFormat(sampleRate, 16, 1, true, false);
       line = AudioSystem.getSourceDataLine(format);
-      line.open(format, 4096);
+      AudioLine.prepare(line, format, 4096);
       line.start();
       byte[] samples = new byte[1024];
       long clock = 0;

@@ -1,0 +1,23 @@
+Generated with the built-in imagegen tool.
+
+Use case: ads-marketing.
+Create one finished illustrated GAME POSTER for the user's own Processing game CATATOULLIE, using the supplied game assets as visual references, not as a screenshot to paste. The output is the flat poster artwork itself, not a photograph/mockup of a poster on a wall.
+Format: A4 bond paper, PORTRAIT, 210:297 aspect ratio (approximately 1:1.414). Aim for 2480 x 3508 pixels or the highest available resolution in the same A4 portrait proportion. Leave a clean narrow off-white print border and generous safe space around all lettering so ordinary printing does not clip it.
+
+REFERENCE ROLES:
+1. Restaurant exterior: original world, restrained blue-cyan sign accent, urban twilight, pixel rendering.
+2. Orange menu cat: STRICT main-character reference. Preserve its orange tabby coat, dark brown M-shaped forehead stripes, cream muzzle/chest, triangular pink-inner ears, small dark eyes, blocky/voxel silhouette, curled striped tail. Keep this recognizable cat, not a generic redesigned kitten.
+3. Kitchen: the existing warm wooden cabinetry, mustard tiles, sage-green fridge, stove and cooking environment.
+4. Dining room: warm amber hanging lamps, golden checker tiles, wood counter, red window curtains.
+5. Spaghetti asset: pixel food style and the actual finished spaghetti dish.
+
+Composition: a confident, charming premium indie pixel-art game poster. Huge, clearly readable CATATOULLIE title across the upper area; beneath it the concise gameplay line. In the center, the original orange cat as a proud little chef, with a white chef hat and a wooden cooking spoon, standing behind the kitchen worktop. It must have a believable feline body and exactly two front paws. Show the story of all three existing levels in a unified composition: a small tasteful trash-can/ingredient-scavenging vignette at one side; the kitchen around the hero; the inviting dining/finished meal across the lower foreground. A smaller restaurant facade and city silhouette recede behind the hero, evoking the supplied menu. Keep the narrative readable, not three cluttered UI screenshots. Put all five real dishes in an appetizing foreground spread with clear separation: burger, peach mango pie, lumpia spring rolls, fried chicken, spaghetti. A slight rising arrangement of plates can hint at the game's stack mechanic; the cat and food remain the focus.
+
+Style: richly crafted pixel-art illustration with crisp stepped contours, coherent pixel scale, tactile blocky depth, small controlled highlights, warm amber/orange/wood colors against muted evening blue. Match the existing art's character and environments. Highly legible, playful, cozy, slightly adventurous. Typography should be bold custom arcade/pixel lettering, warm ivory and gold with a dark brown outline, not modern corporate UI. Balanced visual hierarchy, clean negative space, strong silhouette, restrained decorative sparkle/steam only.
+
+Render exactly these three text elements, spelled accurately:
+Title: "CATATOULLIE"
+Tagline: "SCAVENGE. COOK. FEAST."
+Small footer: "A STACK & QUEUE COOKING ADVENTURE"
+
+No other text, credits, release dates, logos, ratings, badges, fake awards, URLs, QR codes, HUD, game menus, watermarks, realistic photography, glossy mobile-game redesign, anime cat redesign, excessive neon/glow, blood or gross trash closeups. The scavenging vignette must be family-friendly and subordinate to the delicious cooking adventure. Make a genuinely finished, attractive printable poster.

@@ -8,7 +8,7 @@
     "ИГРАТЬ"
   ],
   "CUSTOMIZATION": [
-    "AYUSIN ANG PUSA",
+    "BIHISAN ANG PUSA",
     "PERSONALIZACIÓN",
     "装扮",
     "PERSONALIZZA",
@@ -96,7 +96,7 @@
     "ТЯНИТЕ ДЛЯ ПОВОРОТА"
   ],
   "Clear a trash can to unlock a hat and accessory.": [
-    "Tapusin ang isang basurahan para sa bagong sombrero at aksesorya.",
+    "Maghanap sa basurahan para makakuha ng sombrero at aksesorya.",
     "Completa un cubo para ganar un sombrero y un accesorio.",
     "完成一个垃圾桶关卡，解锁帽子和配饰。",
     "Completa un bidone per sbloccare un cappello e un accessorio.",
@@ -160,7 +160,7 @@
     "Интенсивность эффектов"
   ],
   "Paw pickup reach": [
-    "Abot ng pagkuha ng paa",
+    "Layo ng maaabot ng paa",
     "Alcance de la pata",
     "猫爪抓取范围",
     "Portata della zampa",
@@ -216,7 +216,7 @@
     "УРОВЕНЬ {0}"
   ],
   "The first shift": [
-    "Ang unang gawain",
+    "Unang turno",
     "El primer turno",
     "第一次行动",
     "Il primo turno",
@@ -232,7 +232,7 @@
     "ДОСТУПНО"
   ],
   "Coming later": [
-    "Darating pa",
+    "Malapit na",
     "Próximamente",
     "即将推出",
     "In arrivo",
@@ -256,7 +256,7 @@
     "ПЕРВЫЕ НАХОДКИ"
   ],
   "NEIGHBORHOOD SCAVENGER": [
-    "TAGAHANAP SA KAPITBAHAYAN",
+    "MAHUSAY NA TAGAHANAP",
     "EXPLORADOR DEL BARRIO",
     "街区寻宝家",
     "ESPLORATORE DEL QUARTIERE",
@@ -360,7 +360,7 @@
     "ГЛАВНОЕ МЕНЮ"
   ],
   "Choose a can under the lights. Each search lasts two minutes.": [
-    "Pumili ng basurahan sa ilalim ng ilaw. Dalawang minuto bawat hanap.",
+    "Pumili ng basurahan sa ilalim ng ilaw. Dalawang minuto ang bawat paghahanap.",
     "Elige un cubo bajo las luces. Tienes dos minutos por búsqueda.",
     "选择灯下的垃圾桶。每次搜索限时两分钟。",
     "Scegli un bidone sotto le luci. Ogni ricerca dura due minuti.",
@@ -408,7 +408,7 @@
     "Рецепт жареной курицы"
   ],
   "Lompia Recipe": [
-    "Resipe ng Lompia",
+    "Resipe ng Lumpia",
     "Receta de lumpia",
     "春卷食谱",
     "Ricetta dei lumpia",
@@ -464,7 +464,7 @@
     "ПРОЧИТАЙТЕ ДВЕ ЗАПИСКИ"
   ],
   "Click each paper to reveal its contents.": [
-    "I-click ang bawat papel para mabasa.",
+    "Pindutin ang bawat papel para mabasa ito.",
     "Haz clic en cada hoja para leerla.",
     "点击每张纸查看内容。",
     "Clicca su ogni foglio per leggerlo.",
@@ -488,7 +488,7 @@
     "СБОР"
   ],
   "CLICK TO READ": [
-    "I-CLICK PARA BASAHIN",
+    "PINDUTIN PARA BASAHIN",
     "CLIC PARA LEER",
     "点击阅读",
     "CLICCA PER LEGGERE",
@@ -576,7 +576,7 @@
     "Последним пришёл, первым ушёл: LIFO."
   ],
   "You have TWO MINUTES.": [
-    "May DALAWANG MINUTO ka.",
+    "May DALAWANG MINUTO ka para maghanap.",
     "Tienes DOS MINUTOS.",
     "你有两分钟。",
     "Hai DUE MINUTI.",
@@ -632,7 +632,7 @@
     "Ещё сырые"
   ],
   "COLLECT": [
-    "KOLEKTAHIN",
+    "IPUNIN",
     "RECOGER",
     "收集",
     "RACCOGLI",
@@ -656,7 +656,7 @@
     "Верный следующий ингредиент"
   ],
   "Drop the highlighted FIND item": [
-    "Ilagay ang naka-highlight sa HANAPIN",
+    "Ilagay sa IPUNIN ang naka-highlight sa HANAPIN",
     "Suelta el objeto resaltado",
     "放入清单中高亮的食材",
     "Posa l'ingrediente evidenziato",
@@ -832,7 +832,7 @@
     "Макароны"
   ],
   "Meatballs": [
-    "Bola-bola",
+    "Mga bolang karne",
     "Albóndigas",
     "肉丸",
     "Polpette",
@@ -1056,7 +1056,7 @@
     "Молотая корица"
   ],
   "Puff Pastry": [
-    "Masa ng pie",
+    "Masa para sa pie",
     "Hojaldre",
     "酥皮",
     "Pasta sfoglia",
@@ -1152,7 +1152,7 @@
     "Пустая бутылка"
   ],
   "No hat": [
-    "Walang sumbrero",
+    "Walang sombrero",
     "Sin sombrero",
     "不戴帽子",
     "Senza cappello",
@@ -1176,7 +1176,7 @@
     "Коричневая шляпа"
   ],
   "Chef hat": [
-    "Sumbrero ng kusinero",
+    "Sombrero ng kusinero",
     "Gorro de chef",
     "厨师帽",
     "Cappello da chef",
@@ -1192,7 +1192,7 @@
     "Цилиндр"
   ],
   "Cowboy hat": [
-    "Sumbrerong koboy",
+    "Sombrerong koboy",
     "Sombrero vaquero",
     "牛仔帽",
     "Cappello da cowboy",
@@ -1200,7 +1200,7 @@
     "Ковбойская шляпа"
   ],
   "Wizard hat": [
-    "Sumbrero ng salamangkero",
+    "Sombrero ng salamangkero",
     "Sombrero de mago",
     "巫师帽",
     "Cappello da mago",
@@ -1208,7 +1208,7 @@
     "Шляпа волшебника"
   ],
   "Pirate hat": [
-    "Sumbrero ng pirata",
+    "Sombrero ng pirata",
     "Sombrero pirata",
     "海盗帽",
     "Cappello da pirata",
@@ -1216,7 +1216,7 @@
     "Пиратская шляпа"
   ],
   "Clown hat": [
-    "Sumbrero ng payaso",
+    "Sombrero ng payaso",
     "Sombrero de payaso",
     "小丑帽",
     "Cappello da clown",
@@ -1224,7 +1224,7 @@
     "Шляпа клоуна"
   ],
   "Party hat": [
-    "Sumbrerong pang-party",
+    "Sombrerong pang-party",
     "Gorro de fiesta",
     "派对帽",
     "Cappello da festa",
@@ -1256,7 +1256,7 @@
     "Зимняя шапка"
   ],
   "Sun hat": [
-    "Sumbrerong pansagip-araw",
+    "Sombrerong panangga sa araw",
     "Sombrero de sol",
     "遮阳帽",
     "Cappello da sole",
@@ -1264,7 +1264,7 @@
     "Панама"
   ],
   "Detective hat": [
-    "Sumbrero ng detektib",
+    "Sombrero ng detektib",
     "Sombrero de detective",
     "侦探帽",
     "Cappello da detective",
@@ -1280,7 +1280,7 @@
     "Без аксессуара"
   ],
   "Headphones": [
-    "Hedpon",
+    "Headphones",
     "Auriculares",
     "耳机",
     "Cuffie",
@@ -1392,7 +1392,7 @@
     "Солнечные очки"
   ],
   "Striped scarf": [
-    "Guhitang bandana",
+    "Guhitang scarf",
     "Bufanda de rayas",
     "条纹围巾",
     "Sciarpa a righe",
@@ -1408,7 +1408,7 @@
     "Ошейник с рыбкой"
   ],
   "Fishbone toy": [
-    "Laruang tinik",
+    "Laruang tinik ng isda",
     "Juguete de espina",
     "鱼骨玩具",
     "Gioco a lisca",
@@ -1704,7 +1704,7 @@
     "Не удалось сохранить. Проверь доступ к папке data."
   ],
   "NEXT LEVEL": [
-    "SUSUNOD NA LEVEL",
+    "SUSUNOD NA ANTAS",
     "SIGUIENTE NIVEL",
     "下一关",
     "LIVELLO SUCCESSIVO",
@@ -1728,7 +1728,7 @@
     "Найди ингредиенты"
   ],
   "LEVEL 2: COOKING TIME": [
-    "LEVEL 2: ORAS NG PAGLULUTO",
+    "ANTAS 2: ORAS NG PAGLULUTO",
     "NIVEL 2: A COCINAR",
     "第2关：烹饪时间",
     "LIVELLO 2: SI CUCINA",
@@ -1736,7 +1736,7 @@
     "УРОВЕНЬ 2: ГОТОВИМ"
   ],
   "LEVEL 2  /  {0}": [
-    "LEVEL 2  /  {0}",
+    "ANTAS 2  /  {0}",
     "NIVEL 2  /  {0}",
     "第2关  /  {0}",
     "LIVELLO 2  /  {0}",
@@ -1896,7 +1896,7 @@
     "Дуршлаг"
   ],
   "Brush": [
-    "Pahid",
+    "Pangpahid",
     "Pincel",
     "刷子",
     "Pennello",
@@ -2296,7 +2296,7 @@
     "Отлично!"
   ],
   "LEVEL 2 COMPLETE!": [
-    "KUMPLETO ANG LEVEL 2!",
+    "TAPOS NA ANG ANTAS 2!",
     "¡NIVEL 2 COMPLETADO!",
     "第2关完成！",
     "LIVELLO 2 COMPLETATO!",
@@ -2304,7 +2304,7 @@
     "УРОВЕНЬ 2 ПРОЙДЕН!"
   ],
   "DISH COMPLETE!": [
-    "KUMPLETO ANG PUTAHE!",
+    "TAPOS NA ANG PUTAHE!",
     "¡PLATO COMPLETADO!",
     "菜品完成！",
     "PIATTO COMPLETATO!",
@@ -2432,7 +2432,7 @@
     "Мука со специями"
   ],
   "Coated chicken": [
-    "Binalutang manok",
+    "Manok na nabalutan ng harina",
     "Pollo empanado",
     "裹粉鸡肉",
     "Pollo impanato",
@@ -2464,7 +2464,7 @@
     "Курица без лишнего масла"
   ],
   "Diced white onion": [
-    "Diced na puting sibuyas",
+    "Pinong hiwang puting sibuyas",
     "Cebolla blanca picada",
     "白洋葱丁",
     "Cipolla bianca a dadini",
@@ -2472,7 +2472,7 @@
     "Кубики белого лука"
   ],
   "Diced carrots": [
-    "Diced na karot",
+    "Pinong hiwang karot",
     "Zanahoria picada",
     "胡萝卜丁",
     "Carote a dadini",
@@ -2504,7 +2504,7 @@
     "Обёртка с начинкой"
   ],
   "Rolled lumpia": [
-    "Nabilot na lumpia",
+    "Nabalot na lumpia",
     "Rollito enrollado",
     "卷好的春卷",
     "Involtino arrotolato",
@@ -2536,7 +2536,7 @@
     "Лумпия без лишнего масла"
   ],
   "Diced mango": [
-    "Diced na mangga",
+    "Pinong hiwang mangga",
     "Mango picado",
     "芒果丁",
     "Mango a dadini",
@@ -2544,7 +2544,7 @@
     "Кубики манго"
   ],
   "Diced peach": [
-    "Diced na peach",
+    "Pinong hiwang peach",
     "Melocotón picado",
     "蜜桃丁",
     "Pesca a dadini",
@@ -2568,7 +2568,7 @@
     "Нарезанное тесто"
   ],
   "Egg wash": [
-    "Pinagbateng itlog",
+    "Binating itlog",
     "Huevo batido",
     "蛋液",
     "Uovo sbattuto",
@@ -2632,7 +2632,7 @@
     "Ломтики огурцов"
   ],
   "Washed lettuce": [
-    "Hinugasang letsugas",
+    "Nahugasang letsugas",
     "Lechuga lavada",
     "洗好的生菜",
     "Lattuga lavata",
@@ -2688,7 +2688,7 @@
     "Соус для бургера"
   ],
   "RESET PROGRESS": [
-    "I-RESET ANG PAG-USAD",
+    "BURAHIN ANG PAG-USAD",
     "REINICIAR PROGRESO",
     "重置进度",
     "AZZERA PROGRESSI",
@@ -2696,7 +2696,7 @@
     "СБРОСИТЬ ПРОГРЕСС"
   ],
   "Restart both levels. Keep all wardrobe rewards.": [
-    "Ulitin ang dalawang level. Mananatili ang lahat ng gantimpalang kasuotan.",
+    "Simulan muli ang dalawang antas. Mananatili ang lahat ng gantimpalang kasuotan.",
     "Reinicia ambos niveles. Conserva todas las recompensas de vestuario.",
     "重新开始两个关卡，保留所有装扮奖励。",
     "Ricomincia entrambi i livelli. Conserva tutti i premi del guardaroba.",
@@ -2728,7 +2728,7 @@
     "В ПРОЦЕССЕ"
   ],
   "LEVELS": [
-    "MGA LEVEL",
+    "MGA ANTAS",
     "NIVELES",
     "关卡",
     "LIVELLI",
@@ -2856,7 +2856,7 @@
     "Откройте шкаф, ящики или холодильник, чтобы взять предмет."
   ],
   "Click the paper to read your recipe. Follow the highlighted action.": [
-    "I-click ang papel para basahin ang recipe. Sundin ang naka-highlight na gawain.",
+    "Pindutin ang papel para basahin ang resipe. Sundin ang naka-highlight na gawain.",
     "Haz clic en el papel para leer la receta. Sigue la acción resaltada.",
     "点击纸张阅读食谱。完成高亮显示的操作。",
     "Clicca sul foglio per leggere la ricetta. Segui l’azione evidenziata.",
@@ -2888,15 +2888,15 @@
     "Откройте шкаф. Перетащите доску в золотую рабочую зону."
   ],
   "Full Course Meal": [
-    "Kumpletong Pagkain",
-    "Comida completa",
+    "Kumpletong Handaan",
+    "Menú completo",
     "全套大餐",
     "Pasto completo",
     "Repas complet",
     "Полный обед"
   ],
   "Stack order": [
-    "Ayos ng patong",
+    "Ayos ng pagpapatong",
     "Orden de apilado",
     "堆叠顺序",
     "Ordine di impilamento",
@@ -2904,7 +2904,7 @@
     "Порядок укладки"
   ],
   "Eating order": [
-    "Ayos ng pagkain",
+    "Pagkakasunod ng kakainin",
     "Orden para comer",
     "进食顺序",
     "Ordine di consumo",
@@ -2912,7 +2912,7 @@
     "Порядок еды"
   ],
   "Stack time": [
-    "Oras ng pagpatong",
+    "Oras sa pagpapatong",
     "Tiempo para apilar",
     "堆叠时间",
     "Tempo per impilare",
@@ -2936,7 +2936,7 @@
     "конец"
   ],
   "No hearts left": [
-    "Ubos na ang puso",
+    "Wala nang natitirang puso",
     "No quedan corazones",
     "爱心已用完",
     "Cuori esauriti",
@@ -2952,7 +2952,7 @@
     "Время вышло"
   ],
   "Stack the meal, and then eat to your fill!": [
-    "Ipatong ang pagkain, saka kumain hanggang mabusog!",
+    "Ipatong ang mga pagkain, saka kainin ang mga ito hanggang mabusog!",
     "¡Apila los platos y come hasta saciarte!",
     "堆好餐点，然后吃个饱！",
     "Impila i piatti, poi mangia a sazietà!",
@@ -2968,7 +2968,7 @@
     "Неверный порядок!"
   ],
   "Top plate first!": [
-    "Unahin ang nasa ibabaw!",
+    "Unahin ang pagkaing nasa ibabaw!",
     "¡Primero el plato superior!",
     "先取最上面的盘子！",
     "Prima il piatto in cima!",
@@ -2976,7 +2976,7 @@
     "Сначала верхняя тарелка!"
   ],
   "Restart all levels. Keep all wardrobe rewards.": [
-    "Ulitin ang lahat ng level. Mananatili ang lahat ng gantimpalang kasuotan.",
+    "Simulan muli ang lahat ng antas. Mananatili ang lahat ng gantimpalang kasuotan.",
     "Reinicia todos los niveles. Conserva las recompensas de vestuario.",
     "重置所有关卡，保留全部装扮奖励。",
     "Ricomincia tutti i livelli. Conserva i premi del guardaroba.",
@@ -3040,13 +3040,56 @@
     "Ты нашёл, приготовил и насладился."
   ],
   "ALL LEVELS COMPLETED": [
-    "TAPOS NA ANG LAHAT NG LEVEL",
+    "TAPOS NA ANG LAHAT NG ANTAS",
     "TODOS LOS NIVELES COMPLETADOS",
     "全部关卡已完成",
     "TUTTI I LIVELLI COMPLETATI",
     "TOUS LES NIVEAUX TERMINÉS",
     "ВСЕ УРОВНИ ПРОЙДЕНЫ"
   ],
+  "VIEW": ["TINGNAN", "VER", "查看", "VEDI", "VOIR", "ОТКРЫТЬ"],
+  "NEXT: {0}": ["SUSUNOD: {0}", "SIGUIENTE: {0}", "下一个：{0}", "PROSSIMO: {0}", "SUIVANT : {0}", "ДАЛЕЕ: {0}"],
+  "Read both notes before starting the search.": ["Basahin ang dalawang tala bago simulan ang paghahanap.", "Lee las dos notas antes de empezar la búsqueda.", "开始搜寻前，请阅读两张纸条。", "Leggi entrambe le note prima di iniziare la ricerca.", "Lis les deux notes avant de commencer la recherche.", "Прочитай обе записки перед началом поиска."],
+  "Required ingredients": ["Mga kailangang sangkap", "Ingredientes necesarios", "所需食材", "Ingredienti necessari", "Ingrédients nécessaires", "Нужные ингредиенты"],
+  "How to collect items": ["Paano mangolekta ng mga bagay", "Cómo recoger objetos", "如何收集物品", "Come raccogliere gli oggetti", "Comment ramasser les objets", "Как собирать предметы"],
+  "The timer keeps running while viewing this list.": ["Tuloy ang oras habang tinitingnan ang listahang ito.", "El tiempo sigue corriendo mientras ves esta lista.", "查看清单时，计时仍在继续。", "Il tempo continua a scorrere mentre consulti la lista.", "Le temps continue de s'écouler pendant la consultation.", "Время продолжает идти, пока открыт список."],
+  "Drop inside the can or on COLLECT.": ["Ilagay sa loob ng basurahan o sa IPUNIN.", "Suelta dentro del cubo o en RECOGER.", "请放在垃圾桶内或收集区。", "Lascia nel bidone o su RACCOGLI.", "Dépose dans la poubelle ou sur RÉCUPÉRER.", "Положи в бак или на СОБРАТЬ."],
+  "Complete all five Level 1 searches first.": ["Tapusin muna ang limang paghahanap sa Antas 1.", "Completa primero las cinco búsquedas del nivel 1.", "请先完成第1关的全部五次搜寻。", "Completa prima tutte e cinque le ricerche del livello 1.", "Termine d'abord les cinq recherches du niveau 1.", "Сначала заверши все пять поисков на уровне 1."],
+  "Complete all five Level 2 dishes first.": ["Tapusin muna ang limang putahe sa Antas 2.", "Completa primero los cinco platos del nivel 2.", "请先完成第2关的全部五道菜。", "Completa prima tutti e cinque i piatti del livello 2.", "Termine d'abord les cinq plats du niveau 2.", "Сначала приготовь все пять блюд на уровне 2."],
+  "LUMPIA WRAPPED: {0} / 3": ["NABALOT NA LUMPIA: {0} / 3", "LUMPIAS ENVUELTAS: {0} / 3", "已包春卷：{0} / 3", "LUMPIA AVVOLTE: {0} / 3", "LUMPIAS ROULÉS : {0} / 3", "СВЁРНУТО ЛУМПИЙ: {0} / 3"],
+  "PAUSE": ["IHINTO MUNA", "PAUSA", "暂停", "PAUSA", "PAUSE", "ПАУЗА"],
+  "PAUSED": ["NAKAHINTO", "EN PAUSA", "已暂停", "IN PAUSA", "EN PAUSE", "ПАУЗА"],
+  "HELP": ["TULONG", "AYUDA", "帮助", "AIUTO", "AIDE", "ПОМОЩЬ"],
+  "HOW TO PLAY": ["PAANO MAGLARO", "CÓMO JUGAR", "玩法说明", "COME GIOCARE", "COMMENT JOUER", "КАК ИГРАТЬ"],
+  "RESTART": ["SIMULAN MULI", "REINICIAR", "重新开始", "RICOMINCIA", "RECOMMENCER", "НАЧАТЬ ЗАНОВО"],
+  "REPLAY LEVEL 3": ["ULITIN ANG ANTAS 3", "REPETIR NIVEL 3", "重玩第3关", "RIGIOCA IL LIVELLO 3", "REJOUER LE NIVEAU 3", "ПЕРЕИГРАТЬ УРОВЕНЬ 3"],
+  "TRY AGAIN": ["SUBUKAN MULI", "INTENTAR DE NUEVO", "再试一次", "RIPROVA", "RÉESSAYER", "ПОПРОБОВАТЬ СНОВА"],
+  "TUTORIAL": ["GABAY", "TUTORIAL", "教程", "TUTORIAL", "TUTORIEL", "ОБУЧЕНИЕ"],
+  "SKIP PRACTICE": ["LAMPASAN ANG PAGSASANAY", "SALTAR PRÁCTICA", "跳过练习", "SALTA LA PROVA", "PASSER L'EXERCICE", "ПРОПУСТИТЬ ТРЕНИРОВКУ"],
+  "Pickup and drop reach": ["Layo ng abot sa pagkuha at paglagay", "Alcance para recoger y soltar", "拾取和放置范围", "Raggio di presa e rilascio", "Portée pour prendre et déposer", "Дальность захвата и размещения"],
+  "Drag dishes onto the stack in the left list's order.": ["Ipatong ang mga pagkain ayon sa ayos sa kaliwang listahan.", "Apila los platos según el orden de la lista de la izquierda.", "按左侧清单的顺序堆放餐点。", "Impila i piatti nell'ordine indicato a sinistra.", "Empile les plats dans l'ordre de la liste à gauche.", "Сложи блюда в порядке, указанном в списке слева."],
+  "Then drag the top dish to the cat. Repeat until empty.": ["Ibigay sa pusa ang nasa ibabaw. Ulitin hanggang maubos.", "Luego lleva el plato de arriba al gato. Repite hasta vaciar la pila.", "把最上面的餐点拖给猫，直到全部吃完。", "Poi trascina al gatto il piatto in cima. Ripeti fino alla fine.", "Glisse ensuite le plat du dessus vers le chat. Répète jusqu'à la fin.", "Затем перетащи верхнее блюдо к коту. Повторяй, пока стопка не опустеет."],
+  "Wrong order costs a heart. Stack before the timer ends.": ["Mawawalan ka ng puso sa maling ayos. Tapusin bago maubos ang oras.", "Un error cuesta un corazón. Termina la pila antes de que se acabe el tiempo.", "顺序出错会失去一颗爱心。请在时间结束前堆好餐点。", "Un errore costa un cuore. Completa la pila prima che scada il tempo.", "Une erreur coûte un cœur. Termine la pile avant la fin du chrono.", "Ошибка отнимает сердце. Сложи блюда до конца отсчёта."],
+  "Help pauses the timer. Press H to open it again.": ["Hihinto ang oras habang bukas ang gabay. Pindutin ang H para buksan ito muli.", "La ayuda detiene el tiempo. Pulsa H para volver a abrirla.", "打开帮助时计时暂停。按 H 可再次查看。", "La guida ferma il timer. Premi H per riaprirla.", "L'aide met le chrono en pause. Appuie sur H pour la rouvrir.", "Пока открыта помощь, таймер стоит. Нажми H, чтобы открыть её снова."],
+  "Pick up the top item": ["Kunin ang nasa ibabaw", "Recoge el objeto de arriba", "拿起最上面的物品", "Prendi l'oggetto in cima", "Prends l'objet du dessus", "Возьми верхний предмет"],
+  "Sort what you find": ["Ayusin ang mga nahanap", "Ordena lo que encuentres", "整理找到的物品", "Separa ciò che trovi", "Trie ce que tu trouves", "Разбери найденное"],
+  "Finish the search": ["Tapusin ang paghahanap", "Termina la búsqueda", "完成搜寻", "Termina la ricerca", "Termine la recherche", "Заверши поиск"],
+  "Read FIND from top to bottom. The highlighted row is the item you need next.": ["Basahin ang HANAPIN mula itaas pababa. Ang naka-highlight ang susunod mong kukunin.", "Lee BUSCAR de arriba abajo. La fila resaltada muestra lo que sigue.", "从上到下查看“寻找”清单。高亮的一项就是下一个目标。", "Leggi CERCA dall'alto in basso. La riga evidenziata indica il prossimo oggetto.", "Lis la liste À TROUVER de haut en bas. La ligne surlignée indique le prochain objet.", "Читай список НАЙТИ сверху вниз. Выделенная строка показывает, что искать дальше."],
+  "The timer pauses while this guide is open.": ["Hihinto ang oras habang bukas ang gabay na ito.", "El tiempo se detiene mientras esta guía está abierta.", "打开本指南时计时暂停。", "Il timer si ferma mentre questa guida è aperta.", "Le chrono s'arrête tant que ce guide est ouvert.", "Пока это руководство открыто, таймер стоит."],
+  "Drag either paw to the pile. Only the top item can be lifted.": ["I-drag ang alinmang paa sa tambak. Ang nasa ibabaw lang ang makukuha.", "Arrastra cualquiera de las patas al montón. Solo puedes tomar el objeto de arriba.", "将任意猫爪拖到物品堆。只能拿起最上面的物品。", "Trascina una zampa sulla pila. Puoi prendere solo l'oggetto in cima.", "Glisse une patte vers la pile. Seul l'objet du dessus peut être pris.", "Перетащи любую лапу к куче. Взять можно только верхний предмет."],
+  "You can release your paw, then drag it again.": ["Puwede mong bitawan ang paa at i-drag itong muli.", "Puedes soltar la pata y volver a arrastrarla.", "可以松开猫爪，再次拖动。", "Puoi lasciare la zampa e trascinarla di nuovo.", "Tu peux relâcher la patte, puis la faire glisser de nouveau.", "Можно отпустить лапу, а затем снова её перетащить."],
+  "Drop the next FIND item in COLLECT. Set later ingredients beside the pile.": ["Ilagay sa IPUNIN ang susunod sa HANAPIN. Itabi sa tambak ang ibang sangkap.", "Deja el siguiente objeto de BUSCAR en RECOGER. Aparta los demás ingredientes.", "把“寻找”清单中的下一项放到收集区。其他食材先放到一旁。", "Lascia in RACCOGLI il prossimo oggetto di CERCA. Metti da parte gli altri ingredienti.", "Dépose le prochain objet de la liste À TROUVER sur RÉCUPÉRER. Mets les autres ingrédients de côté.", "Положи следующий предмет из списка НАЙТИ на СОБРАТЬ. Остальные ингредиенты отложи."],
+  "Junk stays inside the can. It cannot go in COLLECT.": ["Iwan ang basura sa loob ng basurahan. Hindi ito puwedeng ilagay sa IPUNIN.", "La basura se queda en el cubo. No la pongas en RECOGER.", "垃圾要留在桶内，不能放进收集区。", "I rifiuti restano nel bidone. Non metterli in RACCOGLI.", "Les déchets restent dans la poubelle. Ne les mets pas sur RÉCUPÉRER.", "Мусор оставь в баке. Его нельзя класть на СОБРАТЬ."],
+  "Pick up set-aside ingredients when they become NEXT. Finish before the timer ends.": ["Kunin ang mga itinabing sangkap kapag sila na ang SUSUNOD. Tapusin bago maubos ang oras.", "Recoge los ingredientes apartados cuando llegue su turno. Termina antes de que se acabe el tiempo.", "轮到暂放的食材时再拿起。请在时间结束前完成。", "Riprendi gli ingredienti messi da parte quando arriva il loro turno. Finisci prima dello scadere del tempo.", "Reprends les ingrédients mis de côté quand vient leur tour. Termine avant la fin du chrono.", "Возьми отложенные ингредиенты, когда придёт их очередь. Закончи до конца отсчёта."],
+  "Pause or restart this trash can at any time.": ["Maaari kang mag-pause o magsimula muli anumang oras.", "Puedes pausar o reiniciar este cubo en cualquier momento.", "随时可以暂停或重玩当前垃圾桶。", "Puoi mettere in pausa o ricominciare questo bidone in qualsiasi momento.", "Tu peux mettre en pause ou recommencer cette poubelle à tout moment.", "Этот бак можно в любой момент поставить на паузу или начать заново."],
+  "Drag a paw to the TOP item (LIFO).": ["I-drag ang paa sa nasa ibabaw (LIFO).", "Arrastra una pata al objeto de arriba (LIFO).", "将猫爪拖到最上面的物品（后进先出）。", "Trascina una zampa sull'oggetto in cima (LIFO).", "Glisse une patte vers l'objet du dessus (LIFO).", "Перетащи лапу к верхнему предмету (LIFO)."],
+  "Only the NEXT item enters COLLECT.": ["Ang SUSUNOD lang ang puwedeng IPUNIN.", "Solo el SIGUIENTE objeto va a RECOGER.", "只有下一项可以放进收集区。", "Solo il prossimo oggetto va in RACCOGLI.", "Seul l'objet suivant va sur RÉCUPÉRER.", "В СОБРАТЬ можно положить только следующий предмет."],
+  "Set later ingredients beside the pile.": ["Itabi sa tambak ang ibang sangkap.", "Aparta los ingredientes que vienen después.", "把后面才需要的食材放在物品堆旁。", "Metti da parte gli ingredienti che serviranno dopo.", "Mets de côté les ingrédients utiles plus tard.", "Поздние ингредиенты отложи рядом с кучей."],
+  "Pick them up when their turn comes.": ["Kunin sila kapag sila na ang kasunod.", "Recógelos cuando llegue su turno.", "轮到它们时再拿起来。", "Riprendili quando arriva il loro turno.", "Reprends-les quand vient leur tour.", "Возьми их, когда придёт их очередь."],
+  "Leave junk inside the can.": ["Iwan ang basura sa basurahan.", "Deja la basura dentro del cubo.", "把垃圾留在桶内。", "Lascia i rifiuti nel bidone.", "Laisse les déchets dans la poubelle.", "Оставь мусор в баке."],
+  "Two minutes. Ingredients stay uncooked.": ["Dalawang minuto. Hilaw pa ang sangkap.", "Dos minutos. Los ingredientes siguen crudos.", "限时两分钟。食材仍是生的。", "Due minuti. Gli ingredienti restano crudi.", "Deux minutes. Les ingrédients restent crus.", "Две минуты. Ингредиенты остаются сырыми."],
+  "Only NEXT in FIND goes to COLLECT.": ["Ang SUSUNOD sa HANAPIN lang ang ilagay sa IPUNIN.", "Solo el SIGUIENTE de BUSCAR va a RECOGER.", "只有“寻找”清单的下一项能放进收集区。", "Solo il prossimo oggetto di CERCA va in RACCOGLI.", "Seul le prochain objet de la liste À TROUVER va sur RÉCUPÉRER.", "В СОБРАТЬ клади только следующий предмет из списка НАЙТИ."],
+  "Set later items aside. Collect them when NEXT.": ["Itabi ang mga susunod pang sangkap. Ipunin kapag sila na ang kasunod.", "Aparta los objetos posteriores. Recógelos cuando les toque.", "暂时放下后面需要的物品，轮到它们时再收集。", "Metti da parte gli oggetti successivi. Raccoglili quando arriva il loro turno.", "Mets les objets suivants de côté. Récupère-les quand vient leur tour.", "Отложи нужные позже предметы. Собери их, когда придёт их очередь."],
   "Thank you for playing Catatoullie.": [
     "Salamat sa paglalaro ng Catatoullie.",
     "Gracias por jugar a Catatoullie.",

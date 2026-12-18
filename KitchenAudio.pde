@@ -8,7 +8,7 @@ void updateKitchenMusic(){
   if(active&&!kitchenAudioAttempted){
     kitchenAudioAttempted=true;
     try(javax.sound.sampled.AudioInputStream stream=javax.sound.sampled.AudioSystem.getAudioInputStream(new java.io.File(dataPath("LEVEL2/Sound epeks/BgMusic.wav")))){
-      kitchenMusicClip=javax.sound.sampled.AudioSystem.getClip();kitchenMusicClip.open(stream);
+      kitchenMusicClip=javax.sound.sampled.AudioSystem.getClip();KitchenClip.load(kitchenMusicClip,stream);
       registerMethod("dispose",new KitchenAudioCleanup());
     }catch(Exception unavailable){if(kitchenMusicClip!=null)kitchenMusicClip.close();kitchenMusicClip=null;}
   }

@@ -5,10 +5,11 @@ public class CookingModelTest {
   static void check(boolean condition,String message){checks++;if(!condition)throw new AssertionError(message);}
   static void action(CookingModel m){
     CookingModel.CookingStep front=m.front();CookingModel.Action a=m.action();
-    int size=m.cookingQueue.size(),done=m.dequeued.size(),progress=a.progress;
+    int size=m.cookingQueue.size(),done=m.dequeued.size(),progress=a.progress,rolls=m.wrappedLumpia();
     check(!m.perform("wrong",a.target,true),"Wrong source cannot complete an action");
     check(!m.perform(a.source,"wrong",true),"Wrong destination rejected");
     check(m.front()==front&&m.cookingQueue.size()==size&&a.progress==progress,"Failed actions leave FIFO intact");
+    check(m.wrappedLumpia()==rolls,"Incorrect actions never count a wrapped roll");
     if(a.mode==CookingModel.Mode.HEAT){
       check(!m.perform(a.source,a.target,true),"Cooking requires burner control");
       check(m.startHeat(),"Start active cooking action");check(!m.startHeat(),"Repeated burner click cannot restart cooking");
@@ -25,6 +26,7 @@ public class CookingModelTest {
         int time=m.remainingMs;m.tick(10000,true);
         check(m.gestureElapsed==0&&m.remainingMs==time,"Pause freezes utensil animation and timer");
         m.tick(a.duration-1,false);check(!a.done()&&m.action()==a,"Output waits until utensil animation ends");
+        check(m.wrappedLumpia()==rolls,"Incomplete utensil animation cannot count a roll");
         m.tick(1,false);check(a.done()&&!m.gesturing,"Animation completes action exactly once");
       }
     }
@@ -33,6 +35,10 @@ public class CookingModelTest {
     }
     check(m.dequeued.size()-done<=1,"An action polls at most one major stage");
     check(m.cookingQueue.size()+m.dequeued.size()==5,"Queue conservation");
+    boolean sealed=m.dish==2&&a.source.equals("brush")&&a.target.equals("wrapper");
+    check(m.wrappedLumpia()==rolls+(sealed?1:0),"Only a completed sealing action increases wrapped progress");
+    check(!m.prepared.contains("hot_oil"),"Hot oil never becomes a separate prepared tray");
+    check(!m.prepared.contains("frying_chicken"),"Chicken cooks inside the heated pan instead of a separate tray");
     Map<String,float[]> previous=new HashMap<String,float[]>();
     for(String id:m.prepared){float[] b=layout.bounds(id);if(b!=null)previous.put(id,b);}
     layout.sync(m.prepared);
@@ -45,7 +51,8 @@ public class CookingModelTest {
     }
     if(m.front()!=front){
       check(m.dequeued.size()==done+1&&m.lastDequeued.equals(front.name),"Only the completed front stage leaves");
-      check(m.equipment.isEmpty()&&m.work.isEmpty(),"Temporary equipment resets at each stage");
+      if(m.panHotOil)check(m.dish==1&&m.dequeued.size()==3&&"stove".equals(m.equipment.get("pan"))&&m.contents.get("pan")==1&&m.action().source.equals("coated_chicken"),"Heated pan survives into frying without another oil transfer");
+      else check(m.equipment.isEmpty()&&m.work.isEmpty(),"Temporary equipment resets at each stage");
     }
   }
   public static void main(String[] args){
@@ -77,7 +84,7 @@ public class CookingModelTest {
     check(m.progressMask()==31,"All five dishes completed");
     m.startDish(0);m.begin();action(m);m.tick(300000,false);check(m.failed&&!m.searching&&m.remainingMs==0,"Exact timeout");
     check(!m.perform(m.action().source,m.action().target,true),"Cannot act after timeout");
-    check(m.startDish(0)&&m.cookingQueue.size()==5&&m.prepared.isEmpty()&&m.foodStates.isEmpty()&&m.equipment.isEmpty(),"Retry resets attempt");
+    check(m.startDish(0)&&m.cookingQueue.size()==5&&m.prepared.isEmpty()&&m.foodStates.isEmpty()&&m.equipment.isEmpty()&&!m.panHotOil&&m.wrappedLumpia()==0,"Retry resets attempt");
     check(m.progressMask()==31,"Retry preserves earned progression");
     WardrobeInventory restored=new WardrobeInventory();
     for(int i=0;i<5;i++)restored.restoreReward(i,4+i,4+i);

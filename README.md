@@ -12,7 +12,7 @@ A Processing 4 game about a hungry cat collecting ingredients and cooking five d
 3. Install the **Video** library using **Sketch > Import Library > Manage Libraries**.
 4. Open `Catatoullie.pde` from the `Catatoullie` folder and click **Run**.
 
-Keep all `.pde` and `.java` files and the `data` folder together. If downloading a ZIP, rename the extracted folder to `Catatoullie` before opening the sketch. The game uses a 1280 x 720 window.
+Keep all `.pde` and `.java` files and the `data` folder together. If downloading a ZIP, rename the extracted folder to `Catatoullie` before opening the sketch. The game launches fullscreen and fits its original 1280 x 720 canvas to the display, keeping the whole view visible and mouse controls aligned.
 
 ## Play
 
@@ -23,7 +23,7 @@ Keep all `.pde` and `.java` files and the `data` folder together. If downloading
 - Set later ingredients aside to reach the current ingredient, then pick them up when their turn comes. Leave junk beside the pile.
 - Finish each search within two minutes, earn stars, and unlock the next can.
 - First completion of each can unlocks a random hat and accessory. Replays keep the same rewards.
-- Options include seven languages and a VFX slider controlling ambient particles, pickup effects, and countdown urgency.
+- Options include seven languages, a VFX slider, and a sensitivity setting that changes drag reach in all three levels. Sensitivity can also be adjusted from each level's pause screen.
 
 After the fifth can, choose **NEXT LEVEL** to watch the supplied ending and enter Level 2. Complete five cooking dishes with click-and-drag actions, a five-minute timer, and sequential unlocks. The final victory screen plays the supplied Level 2 ending and opens Level 3: stack five dishes, then feed them to the cat in reverse order.
 
@@ -35,10 +35,15 @@ After the fifth can, choose **NEXT LEVEL** to watch the supplied ending and ente
 | Drag cat preview | Rotate the cat |
 | Space / Enter | Skip the cutscene |
 | Esc during a search | Pause or resume |
-| H / ? during a search | Show help and pause the countdown |
+| H / ? during a search | Open the replayable guide and pause the countdown |
+| Left / Right, Enter / Space in the search guide | Move through its pages |
 | Drag a kitchen item | Place equipment, prepare food, or assemble a dish |
 | II / Esc in the kitchen | Pause or resume |
 | H / ? in the kitchen | Replay the tutorial without losing the attempt |
+| S on the kitchen practice page | Skip the practice drag |
+| H in Level 3 | Open or close help and pause the countdown |
+| R from pause or result screens | Restart the current trash can, dish, or meal |
+| + / - on a pause screen | Increase or decrease drag sensitivity |
 | F3 in the kitchen | Toggle the FIFO debug overlay |
 
 Progress and preferences save locally to `data/savegame.json`. This file, temporary output, and local builds are excluded from Git.

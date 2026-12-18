@@ -5,7 +5,7 @@ class BackdropLayer {
   float x,y,w,h,shade;
   int viewportWidth,viewportHeight,smoothing;
   boolean matches(PImage image,float px,float py,float pw,float ph,float alpha){
-    return source==image&&x==px&&y==py&&w==pw&&h==ph&&shade==alpha&&viewportWidth==width&&viewportHeight==height&&smoothing==g.smooth;
+    return source==image&&x==px&&y==py&&w==pw&&h==ph&&shade==alpha&&viewportWidth==GAME_WIDTH&&viewportHeight==GAME_HEIGHT&&smoothing==g.smooth;
   }
 }
 ArrayList<BackdropLayer> backdropLayers=new ArrayList<BackdropLayer>();
@@ -17,12 +17,12 @@ void cachedBackdrop(PImage source,float x,float y,float w,float h,float shade){
   }
   if(found==null){
     found=new BackdropLayer();found.source=source;found.x=x;found.y=y;found.w=w;found.h=h;found.shade=shade;
-    found.viewportWidth=width;found.viewportHeight=height;found.smoothing=g.smooth;
-    PGraphics canvas=createGraphics(width,height);
+    found.viewportWidth=GAME_WIDTH;found.viewportHeight=GAME_HEIGHT;found.smoothing=g.smooth;
+    PGraphics canvas=createGraphics(GAME_WIDTH,GAME_HEIGHT);
     if(g.smooth==0)canvas.noSmooth();else canvas.smooth(g.smooth);
     canvas.beginDraw();canvas.background(INK);
     if(source!=null)canvas.image(source,x,y,w,h);
-    canvas.noStroke();canvas.fill(INK,shade);canvas.rect(0,0,width,height);canvas.endDraw();
+    canvas.noStroke();canvas.fill(INK,shade);canvas.rect(0,0,GAME_WIDTH,GAME_HEIGHT);canvas.endDraw();
     found.pixels=canvas.get();canvas.dispose();
     if(backdropLayers.size()>=8)backdropLayers.remove(0);
   }

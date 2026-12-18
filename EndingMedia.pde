@@ -10,7 +10,7 @@ void startEndingMovie(int level){
   stopIntroMedia();stopEndingMovie();clearKitchenInput();resetPaws();particles.clear();kitchenPops.clear();paused=false;showHelp=false;kitchenPaused=false;
   endingLevel=level;endingSource="LEVEL2/level"+level+"-cutscene-after.mp4";
   endingStarted=millis();endingProgressAt=endingStarted;endingPosition=-1;endingFrame=false;endingUnavailable=false;screen=ENDING_MOVIE;
-  try{endingMovie=createEndingMovie(endingSource);if(endingMovie!=null){endingMovie.volume(musicVolume);endingMovie.play();}else endingUnavailable=true;}
+  try{endingMovie=createEndingMovie(endingSource);if(endingMovie!=null){configureMovieAudio(endingMovie);endingMovie.play();}else endingUnavailable=true;}
   catch(Throwable unavailable){markEndingUnavailable();println("Ending video unavailable: "+unavailable.getMessage());}
   endingStarted=millis();endingProgressAt=endingStarted;updateMusic();
 }
@@ -20,8 +20,10 @@ void stopEndingMovie(){
 void markEndingUnavailable(){endingUnavailable=true;stopEndingMovie();}
 void disposeMovie(Movie movie){
   if(movie==null)return;
+  org.freedesktop.gstreamer.Element filter=movieVolumeFilters.remove(movie);
   try{movie.stop();}catch(Throwable unavailable){}
   try{movie.dispose();}catch(Throwable unavailable){}
+  if(filter!=null)try{filter.dispose();}catch(Throwable unavailable){}
 }
 void finishEndingMovie(){
   if(screen!=ENDING_MOVIE)return;
@@ -42,7 +44,7 @@ void drawEndingMovie(){
     try{
       advanceEndingPlayback(endingMovie.time(),endingMovie.duration(),endingMovie.width>1&&endingMovie.height>1);
       if(screen!=ENDING_MOVIE)return;
-      if(endingFrame&&endingMovie!=null)containImage(endingMovie,0,0,width,height);
+      if(endingFrame&&endingMovie!=null)containImage(endingMovie,0,0,GAME_WIDTH,GAME_HEIGHT);
     }catch(Throwable unavailable){markEndingUnavailable();}
   }
   if(endingUnavailable){fittedLabel("Video unavailable. Continue with SKIP.",640,360,22,1000,CREAM);}

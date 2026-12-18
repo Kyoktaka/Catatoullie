@@ -20,11 +20,11 @@ void drawEffects(int delta){
   for(int i=particles.size()-1;i>=0;i--){
     GameParticle p=particles.get(i);p.life-=dt*.8;p.x+=p.vx*dt;p.y+=p.vy*dt+90*dt*dt;p.vy+=180*dt;
     if(p.life<=0){particles.remove(i);continue;}
-    if(p.x<0||p.x>width||p.y<0||p.y>height)continue;
+    if(p.x<0||p.x>GAME_WIDTH||p.y<0||p.y>GAME_HEIGHT)continue;
     fill(p.ink,255*p.life*vfxAmount);rect(p.x,p.y,3+4*vfxAmount,3+4*vfxAmount);
   }
   if(screen==GAME&&model.remainingMs<30000){
-    noFill();stroke(0xffda6555,(70+70*sin(millis()*.008))*vfxAmount);strokeWeight(8*vfxAmount);rect(4,4,width-8,height-8,12);
+    noFill();stroke(0xffda6555,(70+70*sin(millis()*.008))*vfxAmount);strokeWeight(8*vfxAmount);rect(4,4,GAME_WIDTH-8,GAME_HEIGHT-8,12);
   }
   popStyle();
 }

@@ -35,6 +35,7 @@ public class CookingModel {
   public final int[] bestStars=new int[5];
   public int dish=-1,remainingMs=LIMIT_MS,heatElapsed=0,gestureElapsed=0,lastStars=0,equipmentResets=0;
   public boolean searching=false,failed=false,heating=false,gesturing=false,tutorialSeen=false;
+  public boolean panHotOil=false;
   public String lastDequeued="",feedback="";
   public static final String[] DISHES={"Spaghetti","Fried Chicken","Lumpia","Peach Mango Pie","Burger"};
   public static final Set<String> TOOLS=new HashSet<String>(Arrays.asList("board","knife","pan","pot","bowl","plate","spoon","fork","strainer","brush","tray"));
@@ -44,7 +45,7 @@ public class CookingModel {
     if(!unlocked(index))return false;
     dish=index;remainingMs=LIMIT_MS;heatElapsed=0;gestureElapsed=0;lastStars=0;failed=false;searching=false;heating=false;gesturing=false;
     cookingQueue.clear();recipe.clear();dequeued.clear();prepared.clear();foodStates.clear();equipment.clear();work.clear();contents.clear();
-    equipmentResets=0;lastDequeued="";feedback="";
+    equipmentResets=0;lastDequeued="";feedback="";panHotOil=false;
     CookingRecipes.build(this,index);
     for(CookingStep step:recipe)cookingQueue.offer(step);
     return true;
@@ -106,7 +107,9 @@ public class CookingModel {
   }
   private void finishAction(Action a){
     if(a.consume&&!RAW.contains(a.source)&&!TOOLS.contains(a.source)){prepared.remove(a.source);foodStates.remove(a.source);}
-    if(!a.output.isEmpty()){
+    if(a.output.equals("hot_oil"))panHotOil=true;
+    else if(a.output.equals("frying_chicken")&&panHotOil)work.remove("pan");
+    else if(!a.output.isEmpty()){
       prepared.add(a.output);work.remove(a.target);
       // A filled wrapper replaces the wrapper already laid on the tray.
       if(RAW.contains(a.target))work.values().removeIf(value->value.equals(a.target));
@@ -116,7 +119,10 @@ public class CookingModel {
     if(head!=null&&head.nextAction()==null){
       CookingStep removed=cookingQueue.poll();
       lastDequeued=removed.name;dequeued.add(removed.name);
+      if(a.output.equals("fried_chicken"))panHotOil=false;
       equipment.clear();work.clear();contents.clear();equipmentResets++;
+      // Heated oil stays in its pan across the heating/frying FIFO boundary.
+      if(panHotOil){equipment.put("pan","stove");contents.put("pan",1);}
       // Keep only prepared food referenced by a later action, plus the completed dish.
       Set<String> needed=new HashSet<String>();
       for(CookingStep future:cookingQueue)for(Action next:future.actions)needed.add(next.source);
@@ -129,6 +135,12 @@ public class CookingModel {
     }
   }
   public static boolean isContainer(String target){return target.equals("pan")||target.equals("pot")||target.equals("bowl");}
+  public int wrappedLumpia(){
+    if(dish!=2||recipe.size()<3)return 0;
+    int count=0;
+    for(Action a:recipe.get(2).actions)if(a.source.equals("brush")&&a.target.equals("wrapper")&&a.done())count++;
+    return count;
+  }
   public int progressMask(){int mask=0;for(int i=0;i<5;i++)if(completed[i])mask|=1<<i;return mask;}
   public void restore(int mask){boolean previous=mask>=0;for(int i=0;i<5;i++){completed[i]=previous&&(mask&(1<<i))!=0;previous=completed[i];if(!completed[i])bestStars[i]=0;}}
 }

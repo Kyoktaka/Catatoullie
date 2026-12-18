@@ -115,7 +115,7 @@ public class SketchSmokeTest {
         int[] position=positions[placements++];
         check(app.insideTrash(position[0],position[1]),"Test placement is inside can");
         dragPawTo(paw,position[0],position[1]);
-        check(Math.abs(app.stagedX[slot]-position[0])<1&&Math.abs(app.stagedY[slot]-position[1])<1,"Placement preserves chosen coordinates within mouse rounding");
+        check(Math.abs(app.stagedX[slot]-app.ingredientPlaceX(item,position[0]))<1&&Math.abs(app.stagedY[slot]-app.ingredientPlaceY(item,position[1]))<1,"Placement keeps full sprite within bin at chosen location");
         check(app.placedOrder.contains(item),"Placed item remains visible in can");
         if(placements==3)capture("free-placement-"+app.model.missionIndex,()->app.drawGame());
       }

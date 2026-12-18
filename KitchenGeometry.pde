@@ -10,7 +10,7 @@ final float[][] kitchenStationPolygons=new float[3][8];
 final float[] kitchenSinkRect=new float[4],kitchenStoveRect=new float[4];
 float kitchenSceneScale=1,kitchenSceneX=0,kitchenSceneY=0;
 int kitchenGeometryWidth=-1,kitchenGeometryHeight=-1;
-void updateKitchenSceneGeometry(){updateKitchenSceneGeometry(width,height);}
+void updateKitchenSceneGeometry(){updateKitchenSceneGeometry(GAME_WIDTH,GAME_HEIGHT);}
 void updateKitchenSceneGeometry(int viewportWidth,int viewportHeight){
   if(kitchenGeometryWidth==viewportWidth&&kitchenGeometryHeight==viewportHeight)return;
   kitchenGeometryWidth=viewportWidth;kitchenGeometryHeight=viewportHeight;

@@ -1,3 +1,5 @@
+import processing.video.*;
+
 import java.util.*;
 
 final int MENU=0,CUTSCENE=1,LEVEL_SELECT=2,GAME=3,CONGRATS=4;
@@ -15,13 +17,15 @@ PImage[] hats=new PImage[15],accessoryImages=new PImage[19];
 GameModel model=new GameModel();
 PFont uiFont,headingFont;
 boolean paused=false,showHelp=false;
+boolean introSeen=false;
 int introDestination=LEVEL_SELECT;
 int introStarted=0,transitionStarted=0,lastTick=0,toastUntil=0;
 String toast="";
 float pawReturnBlend=.22;
 
+void settings(){fullScreen();pixelDensity(1);noSmooth();}
 void setup(){
-  size(1280,720);surface.setTitle("Catatoullie");frameRate(60);noSmooth();
+  windowRatio(GAME_WIDTH,GAME_HEIGHT);surface.setTitle("Catatoullie");frameRate(60);
   uiFont=createFont("Arial",18,true);headingFont=createFont("Arial Bold",28,true);textFont(uiFont);
   loadAssets();loadProgress();initLanguages();setAvatarView(catAngle);initMedia();lastTick=millis();
 }
@@ -68,9 +72,15 @@ void draw(){
   drawEffects(delta);
   if(paused)drawPause();if(showHelp)drawHelp();
   if(millis()<toastUntil&&!paused&&!showHelp){noStroke();fill(INK,245);rect(293,675,694,34,5);label(toast,640,692,14,CREAM);}
+  drawFullscreenBorders();
 }
 void startCutscene(){startCutscene(LEVEL_SELECT);}
-void startCutscene(int destination){introDestination=destination;finishAvatarDrag();paused=false;showHelp=false;screen=CUTSCENE;introStarted=millis();startIntroMedia();}
+void startMenuPlay(){
+  if(introSeen){openWorldSelection();return;}
+  // Record the trigger before playback, including skips, exits and application restarts.
+  introSeen=true;saveProgress();startCutscene(WORLD_SELECT);
+}
+void startCutscene(int destination){if(screen==CUTSCENE)return;stopEndingMovie();introDestination=destination;finishAvatarDrag();paused=false;showHelp=false;screen=CUTSCENE;introStarted=millis();startIntroMedia();}
 void drawCutscene(){
   drawIntroMedia();drawIntroSubtitles();
   button("SKIP [SPACE]",1020,660,220,43,true);updateIntroMedia();
@@ -83,6 +93,7 @@ void loadProgress(){
   java.io.File file=new java.io.File(progressPath());if(!file.isFile())return;
   try{
     JSONObject s=loadJSONObject(file);if(s==null)return;meal.restore(false,0);
+    introSeen=savedBoolean(s,"introSeen",false);
     // Preserve wardrobe/settings, but old FIFO cooking progress is a different game mode.
     if(savedInt(s,"version",1)>=2){model.restoreProgress(savedInt(s,"completed",0));JSONArray stars=savedArray(s,"stars");for(int i=0;i<5;i++)model.bestStars[i]=model.completed[i]?savedRating(stars,i):0;}
     selectedCat=constrain(savedInt(s,"cat",0),0,4);selectedHat=constrain(savedInt(s,"hat",0),0,hats.length-1);selectedAccessory=constrain(savedInt(s,"accessory",0),0,accessoryImages.length-1);catAngle=constrain(savedInt(s,"angle",0),0,3);
@@ -109,7 +120,7 @@ void loadProgress(){
 }
 void saveProgress(){
   try{
-    JSONObject s=new JSONObject();s.setInt("version",6);s.setInt("completed",model.progressMask());JSONArray stars=new JSONArray();for(int i=0;i<5;i++)stars.setInt(i,model.bestStars[i]);s.setJSONArray("stars",stars);
+    JSONObject s=new JSONObject();s.setInt("version",7);s.setBoolean("introSeen",introSeen);s.setInt("completed",model.progressMask());JSONArray stars=new JSONArray();for(int i=0;i<5;i++)stars.setInt(i,model.bestStars[i]);s.setJSONArray("stars",stars);
     s.setInt("cookingCompleted",level2Unlocked()?cooking.progressMask():0);s.setBoolean("cookingTutorial",cooking.tutorialSeen);
     JSONArray cookingRatings=new JSONArray();for(int i=0;i<5;i++)cookingRatings.setInt(i,cooking.bestStars[i]);s.setJSONArray("cookingStars",cookingRatings);
     s.setBoolean("mealCompleted",meal.completed);s.setInt("mealStars",meal.bestStars);

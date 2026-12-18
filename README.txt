@@ -1,5 +1,5 @@
 CATATOULLIE - LEVEL 1 SCAVENGING AND LEVEL 2 COOKING
-Processing 4 / Java mode / 1280 x 720
+Processing 4 / Java mode / Fullscreen with a fitted 1280 x 720 canvas
 
 RUN
 Open Catatoullie.pde in Processing 4 and click Run. Keep every .pde tab,
