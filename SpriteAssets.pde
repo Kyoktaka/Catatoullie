@@ -66,8 +66,6 @@ String[] catSilhouetteViews={"front","right","back","left"};
 // Raw-source {left,top,width,height} registration used to anchor avatar accessories.
 int[][][] catCropBounds=new int[5][4][4];
 
-// Call before reloading assets if the source artwork is replaced during a session.
-void clearSpriteMasks(){for(int i=0;i<catSilhouettes.length;i++)catSilhouettes[i]=null;}
 
 PImage catSprite(String path,int coat,int angle){
   PImage src=asset(path);if(src==null)return null;

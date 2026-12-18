@@ -167,11 +167,6 @@ void drawIntroMedia() {
   }
 }
 
-void setMusicVolume(float volume) {
-  musicVolume = constrain(volume, 0, 1);
-  updateMusic();
-}
-
 void updateMusic() {
   updateMovieMusicVolume();
   updateKitchenMusic();
@@ -215,8 +210,43 @@ public class GentleAudio implements Runnable {
   };
   final int[] bass = {48, 50, 43, 48, 45, 43, 41, 43};
   final double[] pitchFrequencies=new double[128];
+  // Short synthesized effect voices. The sketch thread only enqueues requests;
+  // the audio thread owns every voice slot, so no voice is mutated mid-sample.
+  final java.util.concurrent.ConcurrentLinkedQueue<int[]> pendingSfx=new java.util.concurrent.ConcurrentLinkedQueue<int[]>();
+  static final int VOICES=8;
+  final int[] voiceType=new int[VOICES],voiceAge=new int[VOICES],voiceLength=new int[VOICES],voiceParam=new int[VOICES],voiceNoise=new int[VOICES];
+  final double[] voiceFilter=new double[VOICES];
 
   GentleAudio(){for(int pitch=0;pitch<pitchFrequencies.length;pitch++)pitchFrequencies[pitch]=440*Math.pow(2,(pitch-69)/12.0);}
+
+  void trigger(int type,int param){if(type>0&&pendingSfx.size()<16)pendingSfx.offer(new int[]{type,param});}
+  int sfxLength(int type){
+    double seconds=type==SFX_PICKUP?.09:type==SFX_DROP?.34:type==SFX_COLLECT?.46:type==SFX_WRONG?.24:type==SFX_THUD?.16:type==SFX_STAR?.62:type==SFX_TICK?.05:type==SFX_WIN?1.05:type==SFX_POP?.07:type==SFX_CHOMP?.12:.1;
+    return (int)(seconds*sampleRate);
+  }
+  void startVoice(int type,int param){
+    int slot=0,oldest=-1;
+    for(int i=0;i<VOICES;i++){
+      if(voiceAge[i]>=voiceLength[i]){slot=i;oldest=-2;break;}
+      if(voiceAge[i]>oldest){oldest=voiceAge[i];slot=i;}
+    }
+    voiceType[slot]=type;voiceParam[slot]=param;voiceAge[slot]=0;voiceLength[slot]=sfxLength(type);voiceNoise[slot]=0x2545F491^(type*977+param*131);voiceFilter[slot]=0;
+  }
+  double note(double midi,double t){return Math.sin(2*Math.PI*440*Math.pow(2,(midi-69)/12.0)*t);}
+  double voiceSample(int i){
+    int type=voiceType[i];double t=voiceAge[i]/(double)sampleRate,length=voiceLength[i]/(double)sampleRate,u=t/length;int param=voiceParam[i];
+    if(type==SFX_PICKUP){double f=520*Math.pow(2,param/12.0)*(1+.7*u);return Math.sin(2*Math.PI*f*t)*(1-u)*(1-u)*.11;}
+    if(type==SFX_DROP){double m=t<.075?76+param:83+param,local=t<.075?t:t-.075;return (note(m,local)+.3*note(m+12,local))*Math.exp(-local*10)*Math.min(1,local/.004)*.1;}
+    if(type==SFX_COLLECT){int step=(int)Math.min(3,t/.06);int[] arp={72,76,79,84};double local=t-step*.06;double m=arp[step]+Math.min(param,7);return (note(m,local)+.25*note(m+12,local))*Math.exp(-local*(step==3?6:14))*Math.min(1,local/.003)*.095;}
+    if(type==SFX_WRONG){double f=180-70*u;double a=Math.tanh(3*Math.sin(2*Math.PI*f*t))+.6*Math.tanh(3*Math.sin(2*Math.PI*f*1.06*t));return a*(1-u)*Math.min(1,t/.005)*.07;}
+    if(type==SFX_THUD){voiceNoise[i]=voiceNoise[i]*1103515245+12345;double noise=((voiceNoise[i]>>>16)&0x7fff)/16384.0-1;voiceFilter[i]+=(noise-voiceFilter[i])*.12;double f=60+110*Math.exp(-t*22);return (Math.sin(2*Math.PI*f*t)*.22+voiceFilter[i]*.35)*Math.exp(-t*24);}
+    if(type==SFX_STAR){double m=84+param*4;return (note(m,t)+.35*Math.sin(2*Math.PI*440*Math.pow(2,(m-69)/12.0)*2.76*t))*Math.exp(-t*6.5)*Math.min(1,t/.003)*.085;}
+    if(type==SFX_TICK){return (Math.sin(2*Math.PI*1750*t)+.5*Math.sin(2*Math.PI*900*t))*Math.exp(-t*95)*(param>0?.13:.08);}
+    if(type==SFX_WIN){int step=(int)Math.min(4,t/.11);int[] fan={67,72,76,79,84};double local=t-step*.11;double env=Math.exp(-local*(step==4?3.2:9))*Math.min(1,local/.004);double m=fan[step];return (note(m,local)+.3*note(m+12,local)+.15*note(m-12,local))*env*.09;}
+    if(type==SFX_POP){double f=300+1900*u;return Math.sin(2*Math.PI*f*t)*Math.sin(Math.PI*u)*.07;}
+    if(type==SFX_CHOMP){voiceNoise[i]=voiceNoise[i]*1103515245+12345;double noise=((voiceNoise[i]>>>16)&0x7fff)/16384.0-1;voiceFilter[i]+=(noise-voiceFilter[i])*.3;double gate=(t<.045||t>.07)?1:0;return voiceFilter[i]*gate*Math.exp(-t*18)*.28;}
+    return 0;
+  }
 
   void start() {
     Thread worker = new Thread(this, "Catatoullie music");
@@ -279,6 +309,9 @@ public class GentleAudio implements Runnable {
           // Music gain never mutes interaction feedback.
           tone *= gain;
           double music=tone;tone=0;
+          int[] request;
+          while((request=pendingSfx.poll())!=null)startVoice(request[0],request[1]);
+          for(int v=0;v<VOICES;v++)if(voiceAge[v]<voiceLength[v]){tone+=voiceSample(v);voiceAge[v]++;}
           int remaining = clickRemaining;
           if (remaining > 0) {
             double clickTime = (1400 - remaining) / (double)sampleRate;
@@ -309,4 +342,8 @@ public class GentleAudio implements Runnable {
 }
 
 void playMeow(){if(gentleAudio!=null)gentleAudio.meowRemaining=13230;}
+// Synthesized effect palette. Each is short, pitched to the game's melody key and
+// scaled by the SOUND EFFECTS slider like every other interaction sound.
+static final int SFX_PICKUP=1,SFX_DROP=2,SFX_COLLECT=3,SFX_WRONG=4,SFX_THUD=5,SFX_STAR=6,SFX_TICK=7,SFX_WIN=8,SFX_POP=9,SFX_CHOMP=10;
+void playSfx(int type,int param){if(gentleAudio!=null)gentleAudio.trigger(type,param);}
 void playCookingSound(boolean chop){if(gentleAudio!=null){gentleAudio.chopSound=chop;gentleAudio.actionRemaining=3300;}}

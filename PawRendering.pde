@@ -52,12 +52,20 @@ float pawContactDistance(PImage art,float w,float h,float dx,float dy,float size
   }
   return max(0,edge-12*size);
 }
-void drawPawBack(int which,float x,float y,float baseX,float baseY,float size){
+void drawPawBack(int which,float x,float y,float baseX,float baseY,float size){drawPawBack(which,x,y,baseX,baseY,size,1);}
+// squash < 1 flattens the pad toward the wrist and widens it, as if pressing down.
+void drawPawBack(int which,float x,float y,float baseX,float baseY,float size,float squash){
   PImage palm=pawPart(which,0),arm=pawPart(which,1);if(palm==null)return;
   float len=max(100,dist(x,y,baseX,baseY));
   pushMatrix();translate(baseX,baseY);rotate(atan2(y-baseY,x-baseX)+HALF_PI);
   image(arm,-130*size,-len+80*size,260*size,len-80*size);
-  image(palm,-130*size,-len-65*size,260*size,147*size);popMatrix();
+  if(abs(squash-1)<.002)image(palm,-130*size,-len-65*size,260*size,147*size);
+  else{
+    // Keep the wrist joint fixed so the forearm never separates from the pad.
+    float wrist=-len+82*size,w=260*size/sqrt(squash),h=147*size*squash;
+    image(palm,-w/2,wrist-h,w,h);
+  }
+  popMatrix();
 }
 void drawHeldPaw(int which,float x,float y,float baseX,float baseY,float size,PImage art,float w,float h,boolean front){
   float len=max(1,dist(x,y,baseX,baseY)),dx=(baseX-x)/len,dy=(baseY-y)/len;
@@ -65,9 +73,13 @@ void drawHeldPaw(int which,float x,float y,float baseX,float baseY,float size,PI
   if(front)drawPawGripFront(which,gx,gy,baseX,baseY,size);
   else drawPawBack(which,gx,gy,baseX,baseY,size);
 }
-float heldPawX(){return ingredientPlaceX(heldItem,pawX[holdingPaw]+heldOffsetX);}
-float heldPawY(){return ingredientPlaceY(heldItem,pawY[holdingPaw]+heldOffsetY);}
+// Over COLLECT the held item follows the paw out of the bin, so the player sees
+// what they are about to drop. Everywhere else it stays inside the bin walls.
+boolean heldOverCollect(){return heldItem!=null&&holdingPaw>=0&&activePaw==holdingPaw&&overCollect(pawX[holdingPaw],pawY[holdingPaw]);}
+float heldPawX(){float x=pawX[holdingPaw]+heldOffsetX;return heldOverCollect()?x:ingredientPlaceX(heldItem,x);}
+float heldPawY(){float y=pawY[holdingPaw]+heldOffsetY;return heldOverCollect()?y:ingredientPlaceY(heldItem,y);}
+// A settled (released or rejected) item always returns inside the bin.
 void settleHeldPaw(){
   if(heldItem==null||holdingPaw<0)return;
-  pawX[holdingPaw]=heldPawX();pawY[holdingPaw]=heldPawY();heldOffsetX=0;heldOffsetY=0;
+  pawX[holdingPaw]=ingredientPlaceX(heldItem,pawX[holdingPaw]+heldOffsetX);pawY[holdingPaw]=ingredientPlaceY(heldItem,pawY[holdingPaw]+heldOffsetY);heldOffsetX=0;heldOffsetY=0;
 }

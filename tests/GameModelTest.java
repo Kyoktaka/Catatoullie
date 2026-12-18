@@ -43,9 +43,16 @@ public class GameModelTest {
       check(!g.searching,"Timer stops on completion");int remaining=g.remainingMs;g.tick(999999);check(g.remainingMs==remaining,"Success timer frozen");
     }
     check(g.progressMask()==31,"All Level 1 complete");
-    for(int elapsed:new int[]{0,40000,40001,80000,80001,119999}){
+    int[] expectedPar={19,16,17,23,23};
+    for(int mission=0;mission<5;mission++){
+      g.startMission(mission);check(g.parMoves==expectedPar[mission],"Par moves follow the seeded pile for mission "+mission);
+      check(g.threeStarElapsedMs()==10000+expectedPar[mission]*2000&&g.twoStarElapsedMs()==20000+expectedPar[mission]*3600,"Star marks scale with par");
+      check(g.threeStarElapsedMs()<g.twoStarElapsedMs()&&g.twoStarElapsedMs()<GameModel.LIMIT_MS,"Star marks fit inside the time limit");
+    }
+    g.startMission(0);int three=g.threeStarElapsedMs(),two=g.twoStarElapsedMs();
+    for(int elapsed:new int[]{0,three,three+1,two,two+1,119999}){
       check(g.startMission(0),"Replay available");g.beginSearch();g.tick(elapsed);drain(g);
-      check(g.lastStars==(elapsed<=40000?3:elapsed<=80000?2:1),"Star thresholds");
+      check(g.lastStars==(elapsed<=three?3:elapsed<=two?2:1),"Star thresholds");
       check(g.bestStars[0]==3,"Replay cannot reduce best stars");check(g.completedCount()==5,"Replay preserves progression");
     }
     g.startMission(0);g.beginSearch();g.tick(120000);check(g.failed&&g.remainingMs==0&&!g.searching,"Exact timeout");

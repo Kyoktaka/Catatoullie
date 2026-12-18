@@ -21,7 +21,7 @@ Keep all `.pde` and `.java` files and the `data` folder together. If downloading
 - Drag a cat paw to the top object in the central pile. Objects are removed in LIFO order.
 - Follow the **FIND** list from top to bottom. Only the ingredient marked **NEXT** can enter **COLLECT**.
 - Set later ingredients aside to reach the current ingredient, then pick them up when their turn comes. Leave junk beside the pile.
-- Finish each search within two minutes, earn stars, and unlock the next can.
+- Finish each search within two minutes, earn stars, and unlock the next can. Star cut-offs scale with how many moves each can needs; gold marks on the countdown bar show them.
 - First completion of each can unlocks a random hat and accessory. Replays keep the same rewards.
 - Options include seven languages, a VFX slider, and a sensitivity setting that changes drag reach in all three levels. Sensitivity can also be adjusted from each level's pause screen.
 
@@ -33,7 +33,7 @@ After the fifth can, choose **NEXT LEVEL** to watch the supplied ending and ente
 | --- | --- |
 | Mouse | Menus, wardrobe, papers, and paw dragging |
 | Drag cat preview | Rotate the cat |
-| Space / Enter | Skip the cutscene |
+| Space / Enter / Return | Skip the cutscene or ending |
 | Esc during a search | Pause or resume |
 | H / ? during a search | Open the replayable guide and pause the countdown |
 | Left / Right, Enter / Space in the search guide | Move through its pages |
@@ -55,6 +55,7 @@ Progress and preferences save locally to `data/savegame.json`. This file, tempor
 - [Level 2 controls, architecture, recipes, and verification](LEVEL2.md)
 - [Original play flow](data/PLAY-FLOW.pdf)
 - [Checks and manual verification notes](tests/README.md)
+- [Game-feel overhaul: changes, root causes, and how to test](OVERHAUL_REPORT.md)
 
 Run `./test-model.ps1` and `./test-sketch.ps1` to check all three levels, reward rules, input handlers, persistence, translations, and offscreen rendering. Test saves stay under `tmp/`. Run `./test-video.ps1` for actual Movie decoding/playback, replay, skip, and disposal of both ending MP4s. `./test-performance.ps1 -Pacing` records rendering costs and hidden-window frame pacing. See [the optimization report](OPTIMIZATION_REPORT.md) for measurements and limits. Speaker output and extended manual play still need an interactive check.
 

@@ -22,7 +22,7 @@ try {
     & $javaExe "-Dcompose.application.resources.dir=$resourceRoot" -cp $appJars processing.mode.java.Commander "--sketch=$PSScriptRoot" "--output=$buildDir" --build
     if ($LASTEXITCODE -ne 0) { throw 'Processing compilation failed.' }
     $testCp = "$buildDir;$appJars;$VideoLibrary\*"
-    & $javacExe -encoding UTF-8 -cp $testCp -d $buildDir 'tests\SketchSmokeTest.java' 'tests\KitchenSmokeTest.java' 'tests\MealSmokeTest.java' 'tests\IntroSubtitleTest.java' 'tests\MealAudioTest.java' 'tests\OptimizationTest.java' 'tests\UiFixesTest.java' 'tests\PawRenderingTest.java'
+    & $javacExe -encoding UTF-8 -cp $testCp -d $buildDir 'tests\SketchSmokeTest.java' 'tests\KitchenSmokeTest.java' 'tests\MealSmokeTest.java' 'tests\IntroSubtitleTest.java' 'tests\MealAudioTest.java' 'tests\OptimizationTest.java' 'tests\UiFixesTest.java' 'tests\PawRenderingTest.java' 'tests\CriticalFixesTest.java' 'tests\OverhaulFeelTest.java'
     if ($LASTEXITCODE -ne 0) { throw 'Smoke-test compilation failed.' }
     & $javaExe '-Djava.awt.headless=true' -cp $testCp SketchSmokeTest
     if ($LASTEXITCODE -ne 0) { throw 'Sketch smoke tests failed.' }
@@ -40,4 +40,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'UI fixes regression tests failed.' }
     & $javaExe '-Djava.awt.headless=true' -cp $testCp PawRenderingTest
     if ($LASTEXITCODE -ne 0) { throw 'Paw rendering regression tests failed.' }
+    & $javaExe '-Djava.awt.headless=true' -cp $testCp CriticalFixesTest
+    if ($LASTEXITCODE -ne 0) { throw 'Overhaul pass 1 regression tests failed.' }
+    & $javaExe '-Djava.awt.headless=true' -cp $testCp OverhaulFeelTest
+    if ($LASTEXITCODE -ne 0) { throw 'Game-feel overhaul regression tests failed.' }
 } finally { Pop-Location }

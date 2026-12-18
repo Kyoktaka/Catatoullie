@@ -77,32 +77,6 @@ void menuTab(String title, float x, float y, boolean selected) {
   containImage(title.equals("CATS")?catsIcon:mapsIcon,x+9,y+7+lift,49,47);
 }
 
-void wardrobeSlot(PImage icon, String title, float x, float y, boolean selected, boolean locked) {
-  stroke(selected ? GOLD : color(92, 103, 114));
-  strokeWeight(selected ? 3 : 1);
-  fill(locked ? color(29, 35, 42) : selected ? color(95, 73, 40) : color(46, 55, 63));
-  rect(x, y, 100, 101, 4);
-  if (locked) {
-    if (lockImg != null) menuFitImage(lockImg, x+30, y+14, 40, 47);
-    else menuText("?", x+50, y+40, 30, menuMuted, true);
-  } else if (icon != null) {
-    menuFitImage(icon, x+15, y+9, 70, 58);
-  } else {
-    stroke(CREAM);
-    strokeWeight(2);
-    noFill();
-    ellipse(x+50, y+37, 31, 31);
-    line(x+39, y+48, x+61, y+26);
-  }
-  menuTextFit(title, x+50, y+83, 12, locked ? menuMuted : CREAM, true, 91);
-  if (!locked && hit(x, y, 100, 101)) {
-    noFill();
-    stroke(CREAM);
-    strokeWeight(1);
-    rect(x+4, y+4, 92, 93, 3);
-  }
-}
-
 void drawWardrobeMaps() {
   menuPanel(220, 137, 1028, 473);
   menuText("YOUR NEIGHBORHOOD", 248, 172, 22, CREAM, false);
@@ -172,7 +146,7 @@ void drawAchievements() {
   for(int rating:model.bestStars)if(rating==3)quick=1;
   achievementCard("FIRST FINDS","Collect the ingredients from your first trash can.",min(count,1),1,100,145);
   achievementCard("NEIGHBORHOOD SCAVENGER","Collect every ingredient set in Level 1.",count,5,660,145);
-  achievementCard("QUICK PAWS","Earn three stars by finishing with 80 seconds left.",quick,1,100,370);
+  achievementCard("QUICK PAWS","Earn three stars on any trash can.",quick,1,100,370);
   int dishes=Integer.bitCount(cooking.progressMask());
   achievementCard("Cooking Time","Complete five dishes. Follow each recipe in order.",dishes,5,660,370);
   assetButton(backBtn,"BACK TO MENU",34,646,250,47);popStyle();
@@ -217,7 +191,7 @@ boolean menuMousePressed() {
     if(hit(30,161,164,60)){wardrobeTab=0;playUiSound();return true;}
     if(hit(30,239,164,60)){wardrobeTab=1;playUiSound();return true;}
     if(wardrobeTab==0){
-      for(int i=0;i<5;i++)if(hit(915+i*57,518,42,35)){selectedCat=i;playUiSound();saveProgress();return true;}
+      for(int i=0;i<5;i++)if(hit(915+i*57,518,42,35)){boolean changed=selectedCat!=i;selectedCat=i;playUiSound();saveProgress();if(changed){avatarHop(false);burst(1050,380,14,GOLD);}return true;}
       if(hit(244,156,265,43)){wardrobeCategory=0;wardrobePage=0;return true;}
       if(hit(527,156,281,43)){wardrobeCategory=1;wardrobePage=0;return true;}
       int count=wardrobeCategory==0?hats.length:accessoryImages.length;
@@ -228,7 +202,7 @@ boolean menuMousePressed() {
         boolean owned=wardrobeCategory==0?wardrobe.hats[index]:wardrobe.accessories[index];
         if(!owned){notifyPlayer("Complete a trash can or dish to unlock wardrobe rewards.");return true;}
         if(wardrobeCategory==0)selectedHat=index;else selectedAccessory=index;
-        burst(mouseX,mouseY,12,GOLD);playUiSound();saveProgress();return true;
+        burst(mouseX,mouseY,12,GOLD);playUiSound();saveProgress();avatarHop(false);playSfx(SFX_POP,0);return true;
       }
     }
   }
@@ -303,14 +277,13 @@ void menuPanel(float x, float y, float w, float h) {
 
 void menuPill(String title, float x, float y, float w, float h) {
   noStroke();
-  fill(INK, 210);
-  rect(x, y, w, h, 4);
+  fill(0, 60);
+  rect(x+2, y+4, w, h, h/2);
+  fill(INK, 215);
+  stroke(GOLD, 110);
+  strokeWeight(1.5f);
+  rect(x, y, w, h, h/2);
+  noStroke();
   fittedLabel(title,x+w/2,y+h/2,18,w-20,CREAM);
 }
 
-void menuFitImage(PImage icon, float x, float y, float w, float h) {
-  if (icon == null || icon.width == 0 || icon.height == 0) return;
-  float scale = min(w/icon.width, h/icon.height);
-  imageMode(CORNER);
-  image(icon, x+(w-icon.width*scale)/2, y+(h-icon.height*scale)/2, icon.width*scale, icon.height*scale);
-}

@@ -35,7 +35,11 @@ For manual interface verification, run `Catatoullie.pde` in Processing and check
 - Grab only the top object of the overlapping pile. Collect the next unchecked FIND item in order; set later ingredients aside and retrieve them when they become next. Junk goes to either interior side of the can. Wrong bag drops should retain the object for another try.
 - Pause or open help while holding an item, then resume and finish the drop. The timer should stop during either overlay.
 - Finish a can, retry after timeout, and proceed through all five cans. NEXT LEVEL on the final victory screen starts the ending video and opens Level 2.
-- Set VFX to 0%, 50%, and 100%; check ambient motes, pickup particles, hover sparkles, and the last-30-seconds border pulse.
+- Set VFX to 0%, 50%, and 100%; check ambient motes, pickup particles, hover sparkles, and the last-30-seconds border pulse. At 0% there should be no screen shake, hitstop, flashes, or popups.
+- Drag an item over COLLECT. It should follow the paw onto the bag; a wrong item flashes the bag red and returns inside the can.
+- Collect several items in a row. The chime should rise with the streak, the bag should bounce, and a green toast should confirm the item.
+- Leave the pile untouched for seven seconds during a search. A gold ring and arrow should point at the next reachable item.
+- Finish a can. Stars should pop in one at a time with rising chimes, and NEW BEST! should appear only when the rating beats an earlier best.
 - Add translated videos as described in `LANGUAGES.md`, then check playback, sound, and skipping in each language.
 
 Sprite silhouette masks are reused across coats, and the paw pieces are cached after their initial preparation. Startup and interactive performance should be checked on the target computer; no frame-rate target is asserted by the model tests.
@@ -100,3 +104,17 @@ Hotspot regressions include physical cupboard/drawer/fridge landmarks, excluded 
 ### Level 3
 
 `test-model.ps1` includes `MealModelTest`: all placement permutations, actual LIFO removal, hearts, countdown, pause, animation locks, and retry. `test-sketch.ps1` includes `MealSmokeTest`: actual input handlers, isolated save/load, cutscene routing, all five placements/feeds, exposed lower-plate rejection, and seven-language renders. Generated images and isolated save: `tmp/qa-meal/`.
+
+`CriticalFixesTest` covers the first overhaul pass: the cat stays opaque at
+every point of a turn, a click during a Level 2 stage transition cannot discard
+the dish, and a plain click on a kitchen item without dragging raises no error.
+
+`OverhaulFeelTest` covers the game-feel overhaul: a held item follows the paw
+over COLLECT and settles back inside the can after a rejected drop, Enter,
+Return and Space all skip the intro, bursts honour the VFX slider and the
+particle cap, shake, hitstop and spring kicks never leak into offscreen renders,
+the VFX slider at 0% disables shake and hitstop, toast tones reset, all ten
+synthesized sound effects are audible, unclipped, finite and muted by the
+effects volume, the Level 3 pause label is readable, and the TIME'S UP and
+CONGRATS buttons sit where their click areas are. Screenshots go to
+`tmp/overhaul-feel`.

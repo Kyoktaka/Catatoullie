@@ -24,6 +24,8 @@ public class GameModel {
     public Item(int id,String name,boolean required){this.id=id;this.name=name;this.required=required;}
   }
   public int missionIndex=-1, remainingMs=LIMIT_MS, lastStars=0;
+  /** Fewest pile moves that can finish the current mission (every pop, plus each later pickup). */
+  public int parMoves=0;
   public boolean searching=false, failed=false;
   public final boolean[] completed=new boolean[5];
   public final int[] bestStars=new int[5];
@@ -46,6 +48,7 @@ public class GameModel {
     items.add(new Item(id++,"Empty Bottle",false));
     Collections.shuffle(items,new Random(7301L+index));
     for(Item item:items)pile.push(item);
+    parMoves=optimalMoves(index,pile);
     feedback="Read both papers, then start your two-minute search.";
     return true;
   }
@@ -101,7 +104,8 @@ public class GameModel {
     feedback=expected.name+" collected - still uncooked.";
     if(missionComplete()){
       searching=false;completed[missionIndex]=true;
-      lastStars=remainingMs>=80000?3:remainingMs>=40000?2:1;
+      int elapsed=LIMIT_MS-remainingMs;
+      lastStars=elapsed<=threeStarElapsedMs()?3:elapsed<=twoStarElapsedMs()?2:1;
       bestStars[missionIndex]=Math.max(bestStars[missionIndex],lastStars);
       feedback="All ingredients collected!";
     }
@@ -116,6 +120,23 @@ public class GameModel {
     if(!searching||failed||remainingMs<=0){feedback=failed?"Time is up. Retry this trash can.":"Start the search first.";return false;}
     if(item==null||!staged.contains(item)){feedback="That ingredient is not set aside.";return false;}
     return true;
+  }
+  // Star marks scale with the work a can needs. A flat 40 s / 80 s cut favoured
+  // short recipes: the 12-ingredient cans need 23 moves, the 8-ingredient can 16.
+  public int threeStarElapsedMs(){return Math.min(LIMIT_MS-20000,10000+parMoves*2000);}
+  public int twoStarElapsedMs(){return Math.min(LIMIT_MS-5000,20000+parMoves*3600);}
+  /** Simulates perfect play on a copy: pop the top, collect it if next, otherwise set it aside. */
+  static int optimalMoves(int mission,Stack<Item> source){
+    Stack<Item> copy=new Stack<Item>();copy.addAll(source);
+    String[] recipe=RECIPES[mission];List<String> aside=new ArrayList<String>();int next=0,moves=0;
+    while(next<recipe.length){
+      if(aside.remove(recipe[next])){next++;moves++;continue;}
+      if(copy.empty())break;
+      Item item=copy.pop();moves++;
+      if(item.required&&item.name.equals(recipe[next]))next++;
+      else if(item.required)aside.add(item.name);
+    }
+    return moves;
   }
   public int collectedCount(){return collected.size();}
   public boolean missionComplete(){return missionIndex>=0&&collected.size()==RECIPES[missionIndex].length;}

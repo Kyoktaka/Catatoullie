@@ -56,7 +56,11 @@ TIMER, STARS, AND PROGRESSION
 Each trash can gives TWO MINUTES. Loading, reading papers, pause and help
 screens do not consume that time. The supplied health bar shows the countdown.
 When time expires, choose Retry Trash for a fresh pile and two minutes.
-Complete a can with 80+ seconds left for 3 stars, 40+ for 2, otherwise 1.
+Star cut-offs scale with each can's par: the fewest moves a perfect search
+needs (Spaghetti 19, Fried-Chicken 16, Lompia 17, Peach Mango Pie 23,
+Burger 23). Finish within 10 s + 2 s per par move for 3 stars, within
+20 s + 3.6 s per par move for 2 stars, otherwise 1. Gold star marks on the
+countdown bar show both cut-offs while you search.
 Best stars are preserved when replaying a completed can.
 Congratulations > Next Trash repeats the flow through the fifth can.
 After the fifth can, NEXT LEVEL plays the supplied Level 1 ending and opens

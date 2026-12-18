@@ -14,9 +14,11 @@ void changeSensitivity(int direction){
   sensitivity=constrain(round(sensitivity*10)+direction,5,20)/10.0f;
   playUiSound();saveProgress();
 }
-void drawStageSensitivity(float x,float y){
+void drawStageSensitivity(float x,float y){drawStageSensitivity(x,y,CREAM);}
+// Light cards (Level 3 pause) need dark ink for the label to stay readable.
+void drawStageSensitivity(float x,float y,int ink){
   button("-",x,y,56,46,true);
-  fittedLabel(tr("SENSITIVITY")+"  "+nf(sensitivity,1,1)+"x",x+190,y+23,21,250,CREAM);
+  fittedLabel(tr("SENSITIVITY")+"  "+nf(sensitivity,1,1)+"x",x+190,y+23,21,250,ink);
   button("+",x+324,y,56,46,true);
 }
 boolean stageSensitivityMouse(float x,float y){

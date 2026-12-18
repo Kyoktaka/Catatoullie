@@ -31,13 +31,27 @@ void initMealAssets(){
 void enterMeal(){
   if(!level2Unlocked()||cooking.progressMask()!=31)return;
   initMealAssets();clearKitchenInput();particles.clear();kitchenPops.clear();meal.restart();mealHeld=null;mealAnimated=null;mealSettling=null;mealPlacementMs=0;mealLists=true;mealSaved=false;mealHelp=false;
+  mealLastHearts=meal.hearts;mealLastPhase=meal.phase;mealCatBounce.snap(1);
   screen=LEVEL3_ENTRY;lastTick=millis();
 }
 void updateMeal(int delta){
   if(!meal.paused&&!mealHelp)mealPlacementMs=max(0,mealPlacementMs-delta);
   if(!mealHelp)meal.tick(delta);
   if(!meal.active())mealHeld=null;
-  if(meal.phase==MealModel.Phase.COMPLETED&&!mealSaved){mealSaved=true;finaleStarted=millis();saveProgress();playMeow();}
+  if(meal.phase==MealModel.Phase.COMPLETED&&!mealSaved){mealSaved=true;finaleStarted=millis();saveProgress();playMeow();confetti(640,160,80,420);playSfx(SFX_WIN,0);flash(0xffffffff,.3);}
+  // Every lost heart, from any input path, gets the same feedback.
+  if(meal.hearts<mealLastHearts)mealMistakeFeel();
+  if(meal.phase==MealModel.Phase.FAILED&&mealLastPhase!=MealModel.Phase.FAILED){playSfx(SFX_WRONG,0);addShake(.4);}
+  mealLastHearts=meal.hearts;mealLastPhase=meal.phase;
+  // Stack countdown ticks through its last five seconds.
+  int seconds=ceil(meal.remainingMs/1000.0);
+  if(meal.phase==MealModel.Phase.STACKING&&!meal.paused&&!mealHelp&&seconds<=5&&seconds>0&&liveFrame()&&seconds!=lastTickSecond){lastTickSecond=seconds;playSfx(SFX_TICK,1);}
+}
+int mealLastHearts=3;MealModel.Phase mealLastPhase=MealModel.Phase.INTRO;
+Spring mealCatBounce=new Spring(1,300,12);
+void mealMistakeFeel(){
+  playSfx(SFX_WRONG,0);addShake(.35);flash(0xffda6555,.22);
+  crumbs(607,53,14,0xffda6555);mealCatBounce.kick(-2.5*vfxAmount);
 }
 float[] mealStackBounds(int index){return mealStackRects[index];}
 float[] mealCatBounds(){
@@ -66,8 +80,14 @@ void mealText(String value,float x,float y,float size,float maxWidth,int ink){
   pushStyle();textFont(language==3?uiFont:mealFont);fittedLabel(value,x,y,size,maxWidth,ink);popStyle();
 }
 void mealControl(String value,float x,float y,float w,float h){
-  pushStyle();stroke(0xff211c14);strokeWeight(3);fill(hit(x,y,w,h)?0xffffdf55:0xffedcd5e);rect(x,y,w,h);
-  mealText(value,x+w/2,y+h/2,22,w-14,0xff211c14);popStyle();
+  boolean live=liveFrame(),over=hit(x,y,w,h),down=over&&mousePressed&&live;
+  if(over)wantHandCursor();
+  float press=down?3:0,lift=over&&!down&&live?-2:0;
+  pushStyle();noStroke();fill(0,70);rect(x+3,y+6,w,h,6);
+  stroke(0xff211c14);strokeWeight(3);fill(over?0xffc99b23:0xffb8962f);rect(x,y+3+lift,w,h-3,6);
+  fill(over?0xffffdf55:0xffedcd5e);rect(x,y+press+lift,w,h-4,6);
+  noStroke();fill(255,90);rect(x+8,y+press+lift+4,w-16,3,2);
+  mealText(value,x+w/2,y+(h-4)/2+press+lift,22,w-14,0xff211c14);popStyle();
 }
 void drawMealHelp(){
   pushStyle();noStroke();fill(0,200);rect(0,0,GAME_WIDTH,GAME_HEIGHT);
@@ -107,7 +127,11 @@ void drawLevel3Entry(){
   }
   float[] cat=mealCatBounds();
   PImage expression=mealCoatImage(meal.phase==MealModel.Phase.COMPLETED?2:meal.reactionMs>0||meal.animationMs>0?1:0);
-  containImage(expression,cat[0],cat[1],cat[2],cat[3]);
+  mealCatBounce.update(feelDt);
+  float bounce=liveFrame()?constrain(mealCatBounce.value,.8,1.2):1,breathe=liveFrame()?1+.01*sin(millis()*.004)*vfxAmount:1;
+  // Squash-and-stretch around the cat's feet: a gulp squashes, a mistake recoils.
+  pushMatrix();translate(cat[0]+cat[2]/2,cat[1]+cat[3]);scale(1/sqrt(bounce),bounce*breathe);translate(-(cat[0]+cat[2]/2),-(cat[1]+cat[3]));
+  containImage(expression,cat[0],cat[1],cat[2],cat[3]);popMatrix();
   if(meal.phase==MealModel.Phase.INTRO||meal.phase==MealModel.Phase.STACKING){
     for(MealModel.Dish dish:mealDishes)if(!meal.contains(dish)&&mealHeld!=dish)mealImage(mealFood[dish.ordinal()],mealSources[dish.ordinal()]);
   }
@@ -137,13 +161,15 @@ void drawLevel3Entry(){
     noStroke();fill(255,fade);rect(0,0,GAME_WIDTH,GAME_HEIGHT);
   }else if(meal.phase==MealModel.Phase.COMPLETED){mealControl("LEVELS",475,643,330,50);mealControl("RESTART",850,643,260,50);}
   else if(meal.phase==MealModel.Phase.FAILED||meal.paused){
-    noStroke();fill(0,135);rect(0,0,GAME_WIDTH,GAME_HEIGHT);fill(0xffedcd5e);stroke(INK);strokeWeight(4);rect(410,170,460,500);
+    noStroke();fill(0,150*overlayFade());rect(0,0,GAME_WIDTH,GAME_HEIGHT);
+    fill(0,100);rect(417,179,460,500,14);fill(0xffedcd5e);stroke(INK);strokeWeight(4);rect(410,170,460,500,14);
+    noStroke();fill(meal.paused?0xffc99b23:0xffda6555);rect(414,174,452,8,4);
     mealText(meal.paused?"PAUSED":meal.hearts==0?"No hearts left":"Time is up",640,240,30,430,INK);
     mealControl(meal.paused?"RESUME":"TRY AGAIN",475,320,330,55);
     if(meal.paused)mealControl("RESTART",475,390,330,55);
     mealControl("LEVELS",475,meal.paused?460:405,330,55);
     mealControl("HELP",475,meal.paused?530:490,330,55);
-    if(meal.paused)drawStageSensitivity(450,601);
+    if(meal.paused)drawStageSensitivity(450,601,INK);
   }else{mealControl("PAUSE",1080,18,170,46);mealControl("HELP",900,18,155,46);}
   if(mealHelp)drawMealHelp();
   popStyle();
@@ -184,6 +210,7 @@ boolean mealMousePressed(){
     }
   }
   if(mealHeld!=null){
+    playSfx(SFX_PICKUP,0);
     float[] origin=meal.phase==MealModel.Phase.STACKING?mealSources[mealHeld.ordinal()]:mealStackBounds(meal.size()-1);
     mealOffsetX=origin[0]-mouseX;mealOffsetY=origin[1]-mouseY;mealHeldWidth=origin[2];mealHeldHeight=origin[3];
   }
@@ -197,7 +224,17 @@ void mealMouseReleased(){
   boolean accepted=false;int hearts=meal.hearts;
   if(meal.phase==MealModel.Phase.STACKING){accepted=meal.place(selected,sensitiveHit(465,330,310,380));if(accepted){mealSettling=selected;mealPlacementMs=180;}}
   else if(meal.phase==MealModel.Phase.EATING){float[] cat=mealCatBounds();accepted=meal.feed(selected,sensitiveHit(cat[0],cat[1],cat[2],cat[3]));if(accepted){mealAnimated=selected;mealFeedX=mouseX+mealOffsetX;mealFeedY=mouseY+mealOffsetY;}}
-  if(accepted){burst(mouseX,mouseY,18,0xffc08e3a);playUiSound();if(meal.phase!=MealModel.Phase.STACKING)playMeow();}
+  if(accepted){
+    burst(mouseX,mouseY,18,0xffc08e3a);playUiSound();
+    if(mealAnimated==selected&&meal.phase!=MealModel.Phase.STACKING){
+      // Fed: chomp, crumbs and hearts at the mouth, and a happy gulp.
+      float[] cat=mealCatBounds();playMeow();playSfx(SFX_CHOMP,0);
+      crumbs(cat[0]+cat[2]/2,cat[1]+cat[3]*.4,12,0xffc08e3a);heartPuff(cat[0]+cat[2]/2,cat[1]+cat[3]*.25,4);mealCatBounce.kick(3*vfxAmount);
+    }else{
+      // Stacked: a plate lands with a thud and a puff.
+      float[] b=mealStackBounds(max(0,meal.size()-1));playSfx(SFX_THUD,0);dustPuff(b[0],b[1]+b[3]*.3,7);addShake(.05);
+    }
+  }
   else if(hearts!=meal.hearts)playMeow();
 }
 boolean mealKeyPressed(){

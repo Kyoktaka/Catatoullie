@@ -3,7 +3,7 @@ import processing.video.*;
 import java.util.*;
 
 final int MENU=0,CUTSCENE=1,LEVEL_SELECT=2,GAME=3,CONGRATS=4;
-final int CUSTOMIZE=5,OPTIONS=6,ACHIEVEMENTS=7,BRIEFING=8,FOLDER=9;
+final int CUSTOMIZE=5,OPTIONS=6,ACHIEVEMENTS=7,FOLDER=9; // 8 was an unused briefing screen
 final int LOADING=10,OPEN_FOLDER=11,PAPERS=12,TIME_UP=13;
 final int INK=0xff17252c,CREAM=0xfffff3d4,GOLD=0xffffcf53,MUTED=0xff9aacae;
 int screen=MENU,selectedCat=0,selectedHat=0,selectedAccessory=0,catAngle=0;
@@ -22,6 +22,8 @@ int introDestination=LEVEL_SELECT;
 int introStarted=0,transitionStarted=0,lastTick=0,toastUntil=0;
 String toast="";
 float pawReturnBlend=.22;
+int frameDelta=16,toastTone=0,nextToastTone=0;
+float frameDt(){return min(frameDelta,100)/1000.0;}
 
 void settings(){fullScreen();pixelDensity(1);noSmooth();}
 void setup(){
@@ -55,24 +57,45 @@ void loadAssets(){
 PImage asset(String path){if(!new java.io.File(dataPath(path)).isFile()){println("Missing image: "+path);return null;}return loadImage(path);}
 void draw(){
   applyFocusPause();
-  int now=millis(),delta=max(0,now-lastTick);lastTick=now;
+  int now=millis(),delta=max(0,now-lastTick);lastTick=now;frameDelta=delta;
   pawReturnBlend=1-pow(.78,delta*60/1000.0);
-  advanceAvatarRotation(delta);
+  advanceAvatarRotation(delta);advanceAvatarLife(delta);
   if(screen==GAME&&!paused&&!showHelp){model.tick(delta);if(model.failed){resetPaws();screen=TIME_UP;}}
   if(screen==LEVEL3_ENTRY)updateMeal(delta);
   if(screen==COOK_GAME){cooking.tick(delta,kitchenPaused);updateCookingState();}
+  // Idle hints count only unpaused, unobstructed search time.
+  if(screen==GAME&&(paused||showHelp||checklistExpanded))lastProgressAt+=delta;
+  updateFeel(delta);
   background(INK);textFont(uiFont);imageMode(CORNER);rectMode(CORNER);ellipseMode(CENTER);textAlign(CENTER,CENTER);noTint();
   updateMusic();
+  beginShake();
   if(screen==MENU)drawMenu();else if(screen==CUTSCENE)drawCutscene();else if(screen==LEVEL_SELECT)drawLevelSelect();
   else if(screen==CUSTOMIZE)drawCustomize();else if(screen==OPTIONS)drawOptions();else if(screen==ACHIEVEMENTS)drawAchievements();
   else if(screen==LOADING)drawLoading();else if(screen==FOLDER)drawFolder();else if(screen==OPEN_FOLDER)drawOpenFolder();
-  else if(screen==PAPERS)drawPapers();else if(screen==BRIEFING)drawBriefing();else if(screen==GAME)drawGame();
+  else if(screen==PAPERS)drawPapers();else if(screen==GAME)drawGame();
   else if(screen==CONGRATS)drawCongrats();else if(screen==TIME_UP)drawTimeUp();
   else drawKitchenScreen();
-  drawEffects(delta);
+  drawEffects(frozen()?0:delta);
+  drawFeelOverlays();
+  endShake();
   if(paused)drawPause();if(showHelp)drawHelp();
-  if(millis()<toastUntil&&!paused&&!showHelp){noStroke();fill(INK,245);rect(293,675,694,34,5);label(toast,640,692,14,CREAM);}
+  drawFlash(frameDt());
+  drawToast();
+  drawScreenTransition();
+  applyCursor();
   drawFullscreenBorders();
+}
+// Toast slides up, carries a tone dot (gold info, coral warning, green success) and fades out.
+void drawToast(){
+  if(millis()>=toastUntil||paused||showHelp||toast.isEmpty())return;
+  float shownFor=3000-(toastUntil-millis()),in=liveFrame()?easeOutBack(min(1,shownFor/240.0)):1,out=liveFrame()?min(1,(toastUntil-millis())/260.0):1;
+  pushStyle();textFont(uiFont);textSize(16);String text=tr(toast);
+  float w=constrain(textWidth(text)+76,300,1000),y=lerp(724,674,in)+(1-out)*14;
+  int dot=toastTone==1?0xffda6555:toastTone==2?0xff75a248:GOLD;
+  noStroke();fill(0,90*out);rect(640-w/2+3,y+4,w,38,19);
+  fill(INK,245*out);stroke(dot,200*out);strokeWeight(2);rect(640-w/2,y,w,38,19);
+  noStroke();fill(dot,255*out);ellipse(640-w/2+22,y+19,12,12);
+  fittedLabel(toast,640+10,y+19,16,w-64,color(255,243,212,255*out));popStyle();
 }
 void startCutscene(){startCutscene(LEVEL_SELECT);}
 void startMenuPlay(){
@@ -86,8 +109,8 @@ void drawCutscene(){
   button("SKIP [SPACE]",1020,660,220,43,true);updateIntroMedia();
 }
 void finishCutscene(){stopIntroMedia();screen=introDestination;}
-void goMenu(){confirmProgressReset=false;languageDropdownOpen=false;finishAvatarDrag();stopIntroMedia();stopEndingMovie();clearKitchenInput();particles.clear();kitchenPops.clear();kitchenPaused=false;screen=MENU;paused=false;showHelp=false;resetPaws();saveProgress();}
-void notifyPlayer(String message){toast=message;toastUntil=millis()+3000;}
+void goMenu(){clearFeel();confirmProgressReset=false;languageDropdownOpen=false;finishAvatarDrag();stopIntroMedia();stopEndingMovie();clearKitchenInput();particles.clear();kitchenPops.clear();kitchenPaused=false;screen=MENU;paused=false;showHelp=false;resetPaws();saveProgress();}
+void notifyPlayer(String message){toast=message;toastUntil=millis()+3000;toastTone=nextToastTone;nextToastTone=0;}
 String progressPath(){return dataPath("savegame.json");}
 void loadProgress(){
   java.io.File file=new java.io.File(progressPath());if(!file.isFile())return;

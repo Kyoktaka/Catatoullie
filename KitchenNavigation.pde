@@ -121,14 +121,27 @@ void drawKitchenStove(){
   button("CLOSE",1005,116,155,44,true);button("HEAT",535,510,210,54,true);popStyle();drawKitchenRightHand(920,585);
 }
 
+// Pill buttons for result screens: same lip-and-lift language as button().
 void victoryButton(String text,float x,float y,float w,float h,boolean enabled){
-  pushStyle();stroke(0xff17140c);strokeWeight(4);fill(hit(x,y,w,h)&&enabled?0xfffbd522:0xffc3c3c3);rect(x,y,w,h,28);
-  stroke(0xfffaf6df);strokeWeight(3);line(x+25,y+5,x+w-25,y+5);
-  fittedLabel(text,x+w/2,y+h/2,23,w-32,INK);popStyle();
+  boolean live=liveFrame(),over=enabled&&hit(x,y,w,h),down=over&&mousePressed&&live;
+  if(over)wantHandCursor();
+  float press=down?4:0,lift=over&&!down&&live?-2:0,r=min(28,h/2);
+  int face=!enabled?0xff8f9493:over?0xfffbd522:0xfff3ead2,lip=!enabled?0xff5f6463:over?0xffc4912c:0xffb9a77f;
+  pushStyle();noStroke();fill(0,70);rect(x+3,y+7,w,h,r);
+  stroke(0xff17140c);strokeWeight(4);fill(lip);rect(x,y+4+lift,w,h-4,r);
+  fill(face);rect(x,y+press+lift,w,h-5,r);
+  noStroke();fill(255,enabled?110:40);rect(x+r,y+press+lift+5,w-2*r,4,2);
+  fittedLabel(text,x+w/2,y+(h-5)/2+press+lift,23,w-32,enabled?INK:0xff3d4342);popStyle();
 }
+// Ghost pill on dark pause cards; fills gold under the pointer.
 void pauseTextButton(String text,float x,float y,float w,float h,boolean enabled){
-  pushStyle();fittedLabel(text,x+w/2,y+h/2,25,w-12,hit(x,y,w,h)?GOLD:CREAM);
-  if(hit(x,y,w,h)){stroke(GOLD);strokeWeight(2);line(x+w*.2,y+h-3,x+w*.8,y+h-3);}popStyle();
+  boolean live=liveFrame(),over=enabled&&hit(x,y,w,h),down=over&&mousePressed&&live;
+  if(over)wantHandCursor();
+  float press=down?2:0,lift=over&&!down&&live?-2:0;
+  pushStyle();
+  if(over){noStroke();fill(0,80);rect(x+3,y+6,w,h,h/2);fill(GOLD);rect(x,y+press+lift,w,h,h/2);}
+  else{noFill();stroke(CREAM,70);strokeWeight(2);rect(x,y,w,h,h/2);}
+  fittedLabel(text,x+w/2,y+h/2+press+lift,25,w-28,over?INK:CREAM);popStyle();
 }
 
 boolean kitchenForegroundAtPointer(){
