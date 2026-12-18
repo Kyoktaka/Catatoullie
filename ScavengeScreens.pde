@@ -93,11 +93,21 @@ void drawCanTag(int i){
   if(unlocked)wantHandCursor();
 }
 void drawLoading(){
-  sceneBackground(bg,115);
-  float opening=constrain((millis()-transitionStarted)/850.0,0,1);
-  drawOpeningTrashCan(640,272,204,274,opening*vfxAmount);
-  catPreview(640,405,184);
-  title("MEOW MEOW MEOW...",640,465,24,CREAM);
+  // Only the player's cat, dressed as selected, hops in place while the can loads. The
+  // old screen drew it on top of an opening trash can, so the two sprites overlapped.
+  sceneBackground(bg,150);
+  // Soft spotlight: stacked faint circles fade out at the edges instead of ending in a hard disc.
+  pushStyle();noStroke();
+  for(int i=0;i<10;i++){float k=1-i/10.0;fill(GOLD,6);ellipse(640,330,90+420*k,90+420*k);}
+  for(int i=0;i<6;i++){float k=1-i/6.0;fill(GOLD,8);ellipse(640,438,180+420*k,40+110*k);}
+  popStyle();
+  float cycle=liveFrame()?((millis()-transitionStarted)%640)/640.0:0;
+  float air=liveFrame()?sin(PI*constrain(cycle/.72,0,1))*vfxAmount:0;
+  float land=liveFrame()&&cycle>.72?sin(PI*(cycle-.72)/.28)*vfxAmount:0;
+  pushStyle();noStroke();fill(0,80*(1-.45*air));ellipse(640,437,170*(1-.25*air),26*(1-.25*air));popStyle();
+  pushMatrix();translate(640,436);scale(1+.07*land,1-.09*land+.05*air);translate(-640,-436-26*air);
+  avatarShadow=false;catPreview(640,436,250);avatarShadow=true;popMatrix();
+  title("MEOW MEOW MEOW...",640,482,24,CREAM);
   float progress=constrain((millis()-transitionStarted)/1500.0,0,1);
   noStroke();fill(CREAM,70);rect(420,518,440,14,7);fill(GOLD);rect(420,518,440*progress,14,7);
   label("Jumping into the next trash can",640,565,17,CREAM);
@@ -125,7 +135,7 @@ void drawPaw(int which,float x,float y,boolean carrying){
   if(carrying&&heldItem!=null)drawHeldPaw(which,x,y,PAW_BASE_X[which],PAW_BASE_Y[which],1,ingredientImage(heldItem),ITEM_SIZE,ITEM_SIZE,false);
   else drawPawBack(which,x,y,PAW_BASE_X[which],PAW_BASE_Y[which],1,pawPadSquashValue(which));
   if(carrying&&heldItem!=null){
-    if(!heldOverCollect())clip(TRASH_LEFT,TRASH_TOP,TRASH_RIGHT-TRASH_LEFT,TRASH_BOTTOM-TRASH_TOP);
+    if(!heldDragging())clip(TRASH_LEFT,TRASH_TOP,TRASH_RIGHT-TRASH_LEFT,TRASH_BOTTOM-TRASH_TOP);
     drawHeldItemArt(which,x,y);
     drawHeldPaw(which,x,y,PAW_BASE_X[which],PAW_BASE_Y[which],1,ingredientImage(heldItem),ITEM_SIZE,ITEM_SIZE,true);noClip();
   }
@@ -178,6 +188,13 @@ void drawPaperContents(int paper,float x,float y,float w,float h){
 void drawGame(){
   sceneBackground(trashBg,24);
   updatePawFeel(feelDt);
+  // A grabbed item glides until it sits under the pointer, so the player always
+  // drags it directly instead of steering it from up to a hundred pixels away.
+  if(heldDragging()&&liveFrame()&&feelDt>0){
+    pawOffsetX=approach(pawOffsetX,0,9,feelDt);pawOffsetY=approach(pawOffsetY,0,9,feelDt);
+    pawX[activePaw]=constrain(mouseX+pawOffsetX,20,GAME_WIDTH-20);pawY[activePaw]=constrain(mouseY+pawOffsetY,40,GAME_HEIGHT-8);
+    if(dist(pawX[activePaw],pawY[activePaw],grabX,grabY)>28)heldTravelled=true;
+  }
   clip(TRASH_LEFT,TRASH_TOP,TRASH_RIGHT-TRASH_LEFT,TRASH_BOTTOM-TRASH_TOP);
   drawPlacedItems();drawPile();if(screen==GAME)drawSearchHint();noClip();
   for(int i=0;i<2;i++){
@@ -186,18 +203,18 @@ void drawGame(){
     followPaw(i,carrying?heldPawX():pawX[i],(carrying?heldPawY():pawY[i])+(resting?pawIdleOffset(i):0),feelDt);
   }
   for(int i=0;i<2;i++)if(holdingPaw!=i||heldItem==null){if(screen==GAME)drawPawHoverGlow(i);drawPaw(i,pawVisX[i],pawVisY[i],false);}
-  boolean overBag=heldOverCollect();
-  if(heldItem!=null&&!overBag)drawPaw(holdingPaw,pawVisX[holdingPaw],pawVisY[holdingPaw],true);
-  // Protected panels always render above paws and gameplay sprites, except an item
-  // being offered to COLLECT, which is drawn over the bag it is about to enter.
+  boolean lifted=heldDragging();
+  if(heldItem!=null&&!lifted)drawPaw(holdingPaw,pawVisX[holdingPaw],pawVisY[holdingPaw],true);
+  // Protected panels render above resting paws and gameplay sprites. An item being
+  // dragged is lifted above them, so it never disappears behind FIND or COLLECT.
   drawHealth();drawFindList();drawCollectionBag();
-  if(heldItem!=null&&overBag)drawPaw(holdingPaw,pawVisX[holdingPaw],pawVisY[holdingPaw],true);
+  if(heldItem!=null&&lifted)drawPaw(holdingPaw,pawVisX[holdingPaw],pawVisY[holdingPaw],true);
   if(heldItem!=null){
     pushStyle();noStroke();fill(0,70);rect(354,586,580,45,12);fill(INK,240);rect(350,581,580,45,12);
     fill(model.isNextIngredient(heldItem)?GOLD:heldItem.required?CREAM:MUTED);ellipse(374,603,12,12);
     wrappedLabel(heldItem.name,390,588,525,18,21,CREAM);popStyle();
   }
-  String hint=heldItem==null?"Follow FIND in order. Set later ingredients aside to reach the next one.":"Collect the next FIND item, or set it aside to reach the next ingredient.";
+  String hint=heldItem==null?"Follow FIND in order. Set later ingredients aside to reach the next one.":heldOutsideDropZones()?"Drop inside the can or on COLLECT.":"Collect the next FIND item, or set it aside to reach the next ingredient.";
   pushStyle();textFont(uiFont);textSize(19);float hw=min(1000,textWidth(tr(hint))+40);noStroke();fill(INK,150);rect(640-hw/2,632,hw,30,15);popStyle();
   label(hint,640,646,19,CREAM);
   iconButton("?",1152,25,43,38);iconButton("II",1205,25,43,38);
@@ -520,7 +537,10 @@ void gameMousePressed(){
 }
 void movePaw(){
   if(activePaw<0)return;
-  pawX[activePaw]=constrain(mouseX+pawOffsetX,45,1230);pawY[activePaw]=constrain(mouseY+pawOffsetY,132,634);
+  // The paw follows the pointer across the whole canvas. It used to stop at x 45-1230 and
+  // y 132-634, and a held item stopped at the bin wall, so drags outside the can or toward
+  // COLLECT looked frozen while the pointer kept moving.
+  pawX[activePaw]=constrain(mouseX+pawOffsetX,20,GAME_WIDTH-20);pawY[activePaw]=constrain(mouseY+pawOffsetY,40,GAME_HEIGHT-8);
   float x=pawX[activePaw],y=pawY[activePaw];
   // Collision is checked against the grabbing tip, never a lower stack layer.
   if(heldItem==null){
@@ -551,7 +571,7 @@ void mouseReleased(){
   movePaw();int which=activePaw;activePaw=-1;
   if(heldItem==null)return;
   float x=pawX[which],y=pawY[which];boolean accepted=false;
-  if(overCollect(x,y)){
+  if(overCollect(x,y)||overCollect(mouseX,mouseY)){
     if(!heldItem.required)model.feedback="Leave that in the can. Set it beside the pile.";
     else accepted=model.isStaged(heldItem)?model.collectStaged(heldItem):model.collectTop(heldItem);
     if(accepted){placedOrder.remove(heldItem);burst(x,y,28,GOLD);collectFeel(heldItem,x,y);}
@@ -586,6 +606,7 @@ void keyPressed(){
   if(screen>=COOK_SELECT){
     if(screen==COOK_TUTORIAL&&tutorialPage==1&&(key=='s'||key=='S')){tutorialPage++;kitchenStorage=-1;tutorialDragging=false;kitchenHeld="";return;}
     if(screen==COOK_GAME&&kitchenPaused&&stageSensitivityKey())return;
+    if(screen==COOK_GAME&&!kitchenPaused&&kitchenStorage<0&&!kitchenNote&&!kitchenStove&&key==' '&&cooking.choppingByHand()){kitchenChop();return;}
     if((screen==COOK_TIMEOUT||screen==COOK_SUCCESS||screen==COOK_GAME&&kitchenPaused)&&(key=='r'||key=='R')){startCooking(cooking.dish);return;}
     if(key==ESC){key=0;if(screen==COOK_GAME){if(kitchenStorage>=0||kitchenNote||kitchenStove){kitchenStorage=-1;kitchenNote=false;kitchenStove=false;return;}kitchenPaused=!kitchenPaused;kitchenHeld="";lastTick=millis();}else if(screen==ENDING_MOVIE)finishEndingMovie();else if(screen==COOK_TUTORIAL)finishKitchenTutorial();else if(screen==COOK_LOADING){if(kitchenLoadingCanExit())openCookingSelection();}else if(screen==COOK_SELECT||screen==LEVEL3_ENTRY)openWorldSelection();else goMenu();return;}
     if(screen==ENDING_MOVIE&&(key==' '||key==ENTER||key==RETURN)){finishEndingMovie();return;}

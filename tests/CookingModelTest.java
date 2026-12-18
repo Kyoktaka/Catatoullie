@@ -25,9 +25,17 @@ public class CookingModelTest {
         check(!m.perform(a.source,a.target,true)&&!m.startHeat(),"Busy action cannot be restarted or skipped");
         int time=m.remainingMs;m.tick(10000,true);
         check(m.gestureElapsed==0&&m.remainingMs==time,"Pause freezes utensil animation and timer");
-        m.tick(a.duration-1,false);check(!a.done()&&m.action()==a,"Output waits until utensil animation ends");
-        check(m.wrappedLumpia()==rolls,"Incomplete utensil animation cannot count a roll");
-        m.tick(1,false);check(a.done()&&!m.gesturing,"Animation completes action exactly once");
+        if(a.source.equals("knife")){
+          check(m.choppingByHand(),"Knife waits on the board for chop strokes");
+          m.tick(a.duration*20,false);check(!a.done()&&m.gesturing&&m.chopStrokes==0,"Knife work never finishes on a timer");
+          for(int stroke=1;stroke<CookingModel.CHOP_STROKES;stroke++){check(m.chop()&&!a.done(),"Chop stroke "+stroke+" cuts without finishing early");}
+          check(m.chop()&&a.done()&&!m.gesturing&&!m.chop(),"Last chop stroke completes the action exactly once");
+        }else{
+          check(!m.chop(),"Only knife work accepts chop strokes");
+          m.tick(a.duration-1,false);check(!a.done()&&m.action()==a,"Output waits until utensil animation ends");
+          check(m.wrappedLumpia()==rolls,"Incomplete utensil animation cannot count a roll");
+          m.tick(1,false);check(a.done()&&!m.gesturing,"Animation completes action exactly once");
+        }
       }
     }
     if(CookingModel.isContainer(a.target)&&!CookingModel.TOOLS.contains(a.source)&&m.front()==front){

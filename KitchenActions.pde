@@ -19,6 +19,7 @@ void drawKitchenGesture(){
   String food=kitchenGestureFood();
   if(!food.isEmpty())drawKitchenObject(food.equals("filled_pastry")?"sealed_pie":food,cx-71,cy-31,142,62);
   if(!cooking.gesturing)return;
+  if(cooking.choppingByHand()){drawKitchenChopping(target);return;}
   float t=constrain(cooking.gestureElapsed/(float)action.duration,0,1);
   float phase=TWO_PI*2*(t*t*(3-2*t));
   boolean mixing=action.source.equals("spoon")||action.source.equals("fork")&&action.target.equals("bowl");
@@ -41,6 +42,5 @@ void drawKitchenGesture(){
     pushStyle();stroke(0xffb08b6e);strokeWeight(2);
     for(int i=0;i<floor(t*7);i++)line(cx-42+i*12,cy+17,cx-42+i*12,cy+22);popStyle();
   }
-  pushStyle();pushMatrix();translate(x,y);rotate(angle);
-  drawKitchenObject(action.source,-15,-56,42,76);popMatrix();popStyle();
+  drawPawWithTool(action.source,x,y+13,angle);
 }

@@ -64,6 +64,15 @@ void drawHeldItemArt(int which,float x,float y){
   pushMatrix();
   translate(gx,gy);rotate(heldSwing.value);translate(-gx,-gy);
   translate(x,y);scale(1/sqrt(squash),squash);translate(-x,-y);
-  ingredientArt(heldItem,x,y,ITEM_SIZE);
+  // Outside the can and COLLECT the item turns ghostly with a coral badge: a drop there
+  // only returns it to the can.
+  boolean nowhere=heldOutsideDropZones();
+  pushStyle();if(nowhere)tint(255,165);
+  ingredientArt(heldItem,x,y,ITEM_SIZE);popStyle();
   popMatrix();
+  if(nowhere){
+    float bx=x+ITEM_SIZE*.34,by=y-ITEM_SIZE*.34;
+    pushStyle();noStroke();fill(0,70);ellipse(bx+2,by+3,30,30);fill(0xffda6555);stroke(CREAM);strokeWeight(3);ellipse(bx,by,28,28);
+    stroke(CREAM);strokeWeight(3.5);line(bx-6,by-6,bx+6,by+6);line(bx+6,by-6,bx-6,by+6);popStyle();
+  }
 }

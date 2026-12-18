@@ -18,6 +18,9 @@ GameModel model=new GameModel();
 PFont uiFont,headingFont;
 boolean paused=false,showHelp=false;
 boolean introSeen=false;
+// Stories before Levels 2 and 3 (the Level 1 and Level 2 endings) play automatically
+// once; afterwards PLAY goes straight in and WATCH STORY replays them on request.
+boolean[] endingSeen=new boolean[3];
 int introDestination=LEVEL_SELECT;
 int introStarted=0,transitionStarted=0,lastTick=0,toastUntil=0;
 String toast="";
@@ -117,6 +120,7 @@ void loadProgress(){
   try{
     JSONObject s=loadJSONObject(file);if(s==null)return;meal.restore(false,0);
     introSeen=savedBoolean(s,"introSeen",false);
+    endingSeen[1]=savedBoolean(s,"level1EndingSeen",false);endingSeen[2]=savedBoolean(s,"level2EndingSeen",false);
     // Preserve wardrobe/settings, but old FIFO cooking progress is a different game mode.
     if(savedInt(s,"version",1)>=2){model.restoreProgress(savedInt(s,"completed",0));JSONArray stars=savedArray(s,"stars");for(int i=0;i<5;i++)model.bestStars[i]=model.completed[i]?savedRating(stars,i):0;}
     selectedCat=constrain(savedInt(s,"cat",0),0,4);selectedHat=constrain(savedInt(s,"hat",0),0,hats.length-1);selectedAccessory=constrain(savedInt(s,"accessory",0),0,accessoryImages.length-1);catAngle=constrain(savedInt(s,"angle",0),0,3);
@@ -143,7 +147,7 @@ void loadProgress(){
 }
 void saveProgress(){
   try{
-    JSONObject s=new JSONObject();s.setInt("version",7);s.setBoolean("introSeen",introSeen);s.setInt("completed",model.progressMask());JSONArray stars=new JSONArray();for(int i=0;i<5;i++)stars.setInt(i,model.bestStars[i]);s.setJSONArray("stars",stars);
+    JSONObject s=new JSONObject();s.setInt("version",7);s.setBoolean("introSeen",introSeen);s.setBoolean("level1EndingSeen",endingSeen[1]);s.setBoolean("level2EndingSeen",endingSeen[2]);s.setInt("completed",model.progressMask());JSONArray stars=new JSONArray();for(int i=0;i<5;i++)stars.setInt(i,model.bestStars[i]);s.setJSONArray("stars",stars);
     s.setInt("cookingCompleted",level2Unlocked()?cooking.progressMask():0);s.setBoolean("cookingTutorial",cooking.tutorialSeen);
     JSONArray cookingRatings=new JSONArray();for(int i=0;i<5;i++)cookingRatings.setInt(i,cooking.bestStars[i]);s.setJSONArray("cookingStars",cookingRatings);
     s.setBoolean("mealCompleted",meal.completed);s.setInt("mealStars",meal.bestStars);

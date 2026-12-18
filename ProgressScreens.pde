@@ -31,8 +31,8 @@ void drawResetConfirmation(){
   button("CANCEL",400,408,220,46,true);button("RESET PROGRESS",660,408,220,46,true);popStyle();
 }
 void resetLevelProgress(){
-  introSeen=false;
-  stopIntroMedia();stopEndingMovie();model=new GameModel();cooking=new CookingModel();meal=new MealModel();mealHeld=null;
+  introSeen=false;endingSeen[1]=false;endingSeen[2]=false;
+  stopIntroMedia();stopEndingMovie();model=new GameModel();cooking=new CookingModel();meal=new MealModel();mealHeld=null;mealBlocked=null;
   kitchenHeld="";kitchenPaused=false;paused=false;showHelp=false;resetPaws();
   placedOrder.clear();particles.clear();kitchenPops.clear();newReward=false;toastUntil=0;
   // Wardrobe inventory, reward records, equipped cosmetics and preferences survive.

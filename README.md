@@ -17,6 +17,7 @@ Keep all `.pde` and `.java` files and the `data` folder together. If downloading
 ## Play
 
 - Customize five cat coats with hats and accessories. Drag the cat preview left or right to turn it.
+- The intro and each level's story play automatically only the first time. **WATCH STORY** under a world card replays it.
 - Choose a trash can, open the recipe folder, and read both papers.
 - Drag a cat paw to the top object in the central pile. Objects are removed in LIFO order.
 - Follow the **FIND** list from top to bottom. Only the ingredient marked **NEXT** can enter **COLLECT**.
@@ -34,6 +35,7 @@ After the fifth can, choose **NEXT LEVEL** to watch the supplied ending and ente
 | Mouse | Menus, wardrobe, papers, and paw dragging |
 | Drag cat preview | Rotate the cat |
 | Space / Enter / Return | Skip the cutscene or ending |
+| Space in the kitchen | Chop once while the knife is on the board |
 | Esc during a search | Pause or resume |
 | H / ? during a search | Open the replayable guide and pause the countdown |
 | Left / Right, Enter / Space in the search guide | Move through its pages |

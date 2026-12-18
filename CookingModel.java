@@ -34,6 +34,9 @@ public class CookingModel {
   public final boolean[] completed=new boolean[5];
   public final int[] bestStars=new int[5];
   public int dish=-1,remainingMs=LIMIT_MS,heatElapsed=0,gestureElapsed=0,lastStars=0,equipmentResets=0;
+  /** Knife work is done by hand: each chop stroke cuts one slice; it never finishes on a timer. */
+  public static final int CHOP_STROKES=5;
+  public int chopStrokes=0;
   public boolean searching=false,failed=false,heating=false,gesturing=false,tutorialSeen=false;
   public boolean panHotOil=false;
   public String lastDequeued="",feedback="";
@@ -43,7 +46,7 @@ public class CookingModel {
   public boolean unlocked(int index){return index>=0&&index<5&&(index==0||completed[index-1]);}
   public boolean startDish(int index){
     if(!unlocked(index))return false;
-    dish=index;remainingMs=LIMIT_MS;heatElapsed=0;gestureElapsed=0;lastStars=0;failed=false;searching=false;heating=false;gesturing=false;
+    dish=index;remainingMs=LIMIT_MS;heatElapsed=0;gestureElapsed=0;chopStrokes=0;lastStars=0;failed=false;searching=false;heating=false;gesturing=false;
     cookingQueue.clear();recipe.clear();dequeued.clear();prepared.clear();foodStates.clear();equipment.clear();work.clear();contents.clear();
     equipmentResets=0;lastDequeued="";feedback="";panHotOil=false;
     CookingRecipes.build(this,index);
@@ -78,7 +81,7 @@ public class CookingModel {
       feedback="Follow the highlighted cooking action.";return false;
     }
     if(a.mode==Mode.GESTURE){
-      equipment.put(source,target);gesturing=true;gestureElapsed=0;return true;
+      equipment.put(source,target);gesturing=true;gestureElapsed=0;chopStrokes=0;return true;
     }
     a.progress++;
     if(TOOLS.contains(source))equipment.put(source,target);
@@ -96,7 +99,9 @@ public class CookingModel {
     remainingMs=(int)Math.max(0L,(long)remainingMs-elapsed);
     if(remainingMs==0){failed=true;searching=false;heating=false;gesturing=false;feedback="TIME'S UP!";return;}
     if(gesturing){
-      Action a=action();gestureElapsed=(int)Math.min(a.duration,(long)gestureElapsed+elapsed);
+      Action a=action();
+      if(choppingByHand())return;
+      gestureElapsed=(int)Math.min(a.duration,(long)gestureElapsed+elapsed);
       if(gestureElapsed>=a.duration){gesturing=false;a.progress=a.repetitions;finishAction(a);}
       return;
     }
@@ -104,6 +109,16 @@ public class CookingModel {
       Action a=action();heatElapsed=(int)Math.min(a.duration,(long)heatElapsed+elapsed);
       if(heatElapsed>=a.duration){heating=false;a.progress=a.repetitions;finishAction(a);}
     }
+  }
+  /** True while the knife waits on the board for the player's chop strokes. */
+  public boolean choppingByHand(){Action a=action();return gesturing&&a!=null&&a.source.equals("knife");}
+  /** One chop stroke. The action completes on the last stroke. */
+  public boolean chop(){
+    if(!searching||failed||!choppingByHand())return false;
+    Action a=action();chopStrokes++;
+    gestureElapsed=(int)Math.min(a.duration,(long)a.duration*chopStrokes/CHOP_STROKES);
+    if(chopStrokes>=CHOP_STROKES){gesturing=false;a.progress=a.repetitions;finishAction(a);}
+    return true;
   }
   private void finishAction(Action a){
     if(a.consume&&!RAW.contains(a.source)&&!TOOLS.contains(a.source)){prepared.remove(a.source);foodStates.remove(a.source);}

@@ -24,7 +24,7 @@ void applyFocusPause(){
   settleInputClockAt(lostAt);finishAvatarDrag();
   if(screen==GAME){activePaw=-1;paused=true;}
   else if(screen==COOK_GAME){clearKitchenInput();kitchenPaused=true;}
-  else if(screen==LEVEL3_ENTRY&&meal.active()){mealHeld=null;meal.paused=true;}
+  else if(screen==LEVEL3_ENTRY&&meal.active()){mealHeld=null;mealBlocked=null;meal.paused=true;}
   if(activeOptionSlider>=0){activeOptionSlider=-1;saveProgress();}
   lastTick=millis();
 }

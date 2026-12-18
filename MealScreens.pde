@@ -6,6 +6,8 @@ PImage[] mealFood=new PImage[5],mealHearts=new PImage[3];
 PFont mealFont;
 boolean mealAssetsReady=false,mealLists=true,mealSaved=false,mealHelp=false;
 MealModel.Dish mealHeld=null,mealAnimated=null;
+// A lower plate the player pressed. It stays in the stack; only pulling it costs a heart.
+MealModel.Dish mealBlocked=null;
 float mealGrabX,mealGrabY,mealFeedX,mealFeedY;
 float mealOffsetX,mealOffsetY,mealHeldWidth=166,mealHeldHeight=112;
 int mealPlacementMs=0;
@@ -30,14 +32,14 @@ void initMealAssets(){
 }
 void enterMeal(){
   if(!level2Unlocked()||cooking.progressMask()!=31)return;
-  initMealAssets();clearKitchenInput();particles.clear();kitchenPops.clear();meal.restart();mealHeld=null;mealAnimated=null;mealSettling=null;mealPlacementMs=0;mealLists=true;mealSaved=false;mealHelp=false;
+  initMealAssets();clearKitchenInput();particles.clear();kitchenPops.clear();meal.restart();mealHeld=null;mealBlocked=null;mealAnimated=null;mealSettling=null;mealPlacementMs=0;mealLists=true;mealSaved=false;mealHelp=false;
   mealLastHearts=meal.hearts;mealLastPhase=meal.phase;mealCatBounce.snap(1);
   screen=LEVEL3_ENTRY;lastTick=millis();
 }
 void updateMeal(int delta){
   if(!meal.paused&&!mealHelp)mealPlacementMs=max(0,mealPlacementMs-delta);
   if(!mealHelp)meal.tick(delta);
-  if(!meal.active())mealHeld=null;
+  if(!meal.active()){mealHeld=null;mealBlocked=null;}
   if(meal.phase==MealModel.Phase.COMPLETED&&!mealSaved){mealSaved=true;finaleStarted=millis();saveProgress();playMeow();confetti(640,160,80,420);playSfx(SFX_WIN,0);flash(0xffffffff,.3);}
   // Every lost heart, from any input path, gets the same feedback.
   if(meal.hearts<mealLastHearts)mealMistakeFeel();
@@ -108,11 +110,19 @@ void drawMealPanel(boolean eating){
   for(int row=0;row<5;row++){
     int dish=4-row;float cy=y+80+49*row;
     boolean done=eating?meal.eaten>row:meal.eaten>0||meal.size()>dish||meal.phase==MealModel.Phase.EATING||meal.phase==MealModel.Phase.ENDING||meal.phase==MealModel.Phase.COMPLETED;
+    // The next dish to stack or eat gets a soft gold bar, so the list reads as a to-do list.
+    boolean next=eating?meal.phase==MealModel.Phase.EATING&&meal.animationMs==0&&row==meal.eaten:meal.phase==MealModel.Phase.STACKING&&dish==meal.size();
+    if(next){float glow=liveFrame()?.75+.25*sin(millis()*.006):1;noStroke();fill(GOLD,120*glow);rect(x+58,cy-20,240,40,12);}
     mealText(mealNames[dish],x+165,cy,28,210,INK);
     if(row==0||row==4)mealText((row==0)==eating?"start":"end",x+302,cy+15,17,54,INK);
     if(done){stroke(0xff398d35);strokeWeight(3);line(x+25,cy+14,x+32,cy+21);line(x+32,cy+21,x+46,cy+2);stroke(INK);strokeWeight(2);line(x+75,cy+2,x+277,cy+2);}
   }
-  if(eating&&(meal.phase==MealModel.Phase.INTRO||meal.phase==MealModel.Phase.STACKING))containImage(lockImg,x+135,y+130,65,85);
+  if(eating&&(meal.phase==MealModel.Phase.INTRO||meal.phase==MealModel.Phase.STACKING)){
+    // Locked list: a paper veil keeps the lock off the dish names, so neither is hard to read.
+    noStroke();fill(0xfff6e4a0,215);rect(x+16,y+48,w-32,h-66,10);
+    containImage(lockImg,x+w/2-30,y+112,60,78);
+    mealText("Unlocks after stacking",x+w/2,y+222,19,w-60,INK);
+  }
   popStyle();
 }
 void drawLevel3Entry(){
@@ -140,6 +150,8 @@ void drawLevel3Entry(){
     float[] b=mealStackBounds(i);
     if(dish==mealSettling&&mealPlacementMs>0){
       arrayCopy(b,mealMovingRect);mealMovingRect[1]-=sin(PI*mealPlacementMs/180.0)*7*vfxAmount;mealImage(mealFood[dish.ordinal()],mealMovingRect);
+    }else if(dish==mealBlocked&&liveFrame()){
+      arrayCopy(b,mealMovingRect);mealMovingRect[0]+=sin(millis()*.05)*3*vfxAmount;mealImage(mealFood[dish.ordinal()],mealMovingRect);
     }else mealImage(mealFood[dish.ordinal()],b);
   }
   if(mealHeld!=null){
@@ -205,7 +217,8 @@ boolean mealMousePressed(){
     for(int i=meal.size()-1;i>=0;i--){
       MealModel.Dish dish=meal.at(i);
       if(mealSpriteHit(mealFood[dish.ordinal()],mealStackBounds(i),mouseX,mouseY)){
-        if(dish==meal.top())mealHeld=dish;else{meal.mistake();playMeow();}break;
+        // A lower plate wobbles in place. The heart is lost only if the player pulls it.
+        if(dish==meal.top())mealHeld=dish;else{mealBlocked=dish;playSfx(SFX_PICKUP,0);}break;
       }
     }
   }
@@ -217,6 +230,14 @@ boolean mealMousePressed(){
   return true;
 }
 void mealMouseReleased(){
+  if(screen==LEVEL3_ENTRY&&mealBlocked!=null){
+    mealBlocked=null;
+    if(!mealHelp&&meal.active()){
+      if(dist(mouseX,mouseY,mealGrabX,mealGrabY)>=18){meal.mistake();playMeow();}
+      else notifyPlayer("Top plate first! Grab the plate on top.");
+    }
+    return;
+  }
   if(screen!=LEVEL3_ENTRY||mealHelp||mealHeld==null)return;
   MealModel.Dish selected=mealHeld;mealHeld=null;
   int delta=max(0,millis()-lastTick);lastTick=millis();updateMeal(delta);

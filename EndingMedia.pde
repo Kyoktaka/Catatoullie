@@ -9,6 +9,7 @@ void startEndingMovie(int level){
   if(!canStartEnding(level)||screen==ENDING_MOVIE)return;
   stopIntroMedia();stopEndingMovie();clearKitchenInput();resetPaws();particles.clear();kitchenPops.clear();paused=false;showHelp=false;kitchenPaused=false;
   endingLevel=level;endingSource="LEVEL2/level"+level+"-cutscene-after.mp4";
+  if(level>=1&&level<=2&&!endingSeen[level]){endingSeen[level]=true;saveProgress();}
   endingStarted=millis();endingProgressAt=endingStarted;endingPosition=-1;endingFrame=false;endingUnavailable=false;screen=ENDING_MOVIE;
   try{endingMovie=createEndingMovie(endingSource);if(endingMovie!=null){configureMovieAudio(endingMovie);endingMovie.play();}else endingUnavailable=true;}
   catch(Throwable unavailable){markEndingUnavailable();println("Ending video unavailable: "+unavailable.getMessage());}

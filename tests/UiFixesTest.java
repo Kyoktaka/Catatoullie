@@ -39,7 +39,8 @@ public class UiFixesTest {
     App reopened=new App();reopened.loadProgress();check(reopened.introSeen,"Trigger persists before the first cutscene finishes");
     app.goMenu();check(!app.introMediaActive,"Leaving intro stops its playback");
     click(1100,465);check(app.screen==app.WORLD_SELECT&&app.introStarts==1,"Second PLAY opens levels directly");
-    click(220,300);check(app.screen==app.CUTSCENE&&app.introDestination==app.LEVEL_SELECT&&app.introStarts==2,"Intentional Level 1 selection replays story");
+    click(220,300);check(app.screen==app.LEVEL_SELECT&&app.introStarts==1,"Level 1 PLAY does not repeat a seen intro");
+    app.screen=app.WORLD_SELECT;click(240,599);check(app.screen==app.CUTSCENE&&app.introDestination==app.LEVEL_SELECT&&app.introStarts==2,"WATCH STORY replays the intro on request");
     key(' ');check(!app.introMediaActive&&app.screen==app.LEVEL_SELECT,"SPACE skips and releases intro playback");
     app.resetLevelProgress();check(!app.introSeen&&!app.level2Unlocked(),"Reset clears intro eligibility and progression");
     app.goMenu();click(1100,465);check(app.introSeen&&app.introStarts==3,"Reset enables intro once again");
@@ -62,7 +63,10 @@ public class UiFixesTest {
     app.cooking.restore(31);check(app.worldLevelAvailable(2),"All five dishes unlock Level 3");
     paint("levels-all-open",()->app.drawWorldSelect());
     click(1040,500);check(app.screen==app.ENDING_MOVIE&&app.endingLevel==2,"Unlocked Level 3 retains the correct transition");app.finishEndingMovie();
-    app.resetLevelProgress();check(!app.worldLevelAvailable(1)&&!app.worldLevelAvailable(2),"Reset restores both locks");
+    app.screen=app.WORLD_SELECT;click(1040,500);check(app.screen==app.LEVEL3_ENTRY&&app.endingMovie==null,"Level 3 story plays only the first time");
+    app.screen=app.WORLD_SELECT;click(1040,599);check(app.screen==app.ENDING_MOVIE&&app.endingLevel==2,"Level 3 WATCH STORY replays its story");app.finishEndingMovie();
+    App reopened=new App();reopened.loadProgress();check(reopened.endingSeen[2],"Watched stories persist in the save");
+    app.resetLevelProgress();check(!app.worldLevelAvailable(1)&&!app.worldLevelAvailable(2)&&!app.endingSeen[1]&&!app.endingSeen[2],"Reset restores both locks and the stories");
   }
   static void placement(){
     int[][] edges={{299,146},{993,146},{299,612},{993,612},{640,146},{640,612},{299,377},{993,377}};
@@ -135,7 +139,7 @@ public class UiFixesTest {
         if(app.cooking.dequeued.size()==2&&dish==2&&app.cooking.wrappedLumpia()!=shown){shown=app.cooking.wrappedLumpia();paint("lumpia-"+shown,()->app.drawKitchenGame());}
         CookingModel.Action a=app.cooking.action();
         if(a.mode==CookingModel.Mode.HEAT){check(app.cooking.startHeat(),"Cooking heat starts");app.cooking.tick(a.duration,false);}
-        else {check(app.cooking.perform(a.source,a.target,true),"Cooking progression action accepted");if(a.mode==CookingModel.Mode.GESTURE)app.cooking.tick(a.duration,false);}
+        else {check(app.cooking.perform(a.source,a.target,true),"Cooking progression action accepted");if(app.cooking.choppingByHand()){while(app.cooking.choppingByHand())app.cooking.chop();}else if(a.mode==CookingModel.Mode.GESTURE)app.cooking.tick(a.duration,false);}
         if(dish==1&&app.cooking.panHotOil)paint("heated-pan",()->app.drawKitchenGame());
         if(dish==2&&app.cooking.wrappedLumpia()==3&&shown!=3){shown=3;paint("lumpia-3",()->app.drawKitchenGame());}
       }

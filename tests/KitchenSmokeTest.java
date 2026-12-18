@@ -83,9 +83,12 @@ public class KitchenSmokeTest {
       CookingModel.Action action=app.cooking.action();int before=app.cooking.dequeued.size();
       if(lastStage!=before){capture("dish-"+app.cooking.dish+"-stage-"+before);lastStage=before;}
       if(action.mode==CookingModel.Mode.HEAT){
-        capture("heat-ready-"+app.cooking.dish);click(390,430);check(app.kitchenStove,"Stove opens closeup");capture("stove-closeup");click(640,537);check(app.cooking.heating,"Burner click starts timed cooking");
+        capture("heat-ready-"+app.cooking.dish);check(!app.cooking.heating,"Heat never starts without the stove");click(390,430);check(app.kitchenStove&&!app.cooking.heating,"Clicking the stove only opens its close-up");capture("stove-closeup");
+        click(640,537);check(!app.cooking.heating,"The old HEAT spot no longer lights the burner");
+        click(Math.round(app.STOVE_POWER_X),Math.round(app.STOVE_POWER_Y));check(app.cooking.heating&&app.kitchenStove,"Power button lights the burner inside the close-up");capture("stove-lit");
         app.cooking.tick(1000,false);capture("heat-active-"+app.cooking.dish);
         app.cooking.tick(action.duration-1000,false);app.updateCookingState();
+        check(!app.kitchenStove,"Close-up closes once the burner finishes");
       }else{
         for(int repetition=action.progress;repetition<action.repetitions;repetition++){
           grabSource(action.source);float[] t=app.kitchenTarget(action.target);int x=Math.round(t[0]+t[2]/2),y=Math.round(t[1]+t[3]/2);
@@ -96,9 +99,21 @@ public class KitchenSmokeTest {
             app.grabKitchenObject(action.source);check(app.kitchenHeld.isEmpty(),"No second pickup during animation");
             click(45,570);int elapsed=app.cooking.gestureElapsed,timer=app.cooking.remainingMs;
             app.cooking.tick(10000,app.kitchenPaused);check(app.kitchenPaused&&elapsed==app.cooking.gestureElapsed&&timer==app.cooking.remainingMs,"Pause freezes utensil motion");
-            click(640,282);app.cooking.tick(action.duration/2,false);
-            capture("gesture-"+app.cooking.dish+"-"+action.source+"-"+action.target);
-            app.cooking.tick(action.duration-action.duration/2,false);app.updateCookingState();
+            click(640,282);
+            if(action.source.equals("knife")){
+              check(app.cooking.choppingByHand(),"Knife on the board waits for chop strokes");
+              app.cooking.tick(action.duration*10,false);check(!action.done(),"Chopping never finishes on its own");
+              int bx=Math.round(t[0]+t[2]/2),by=Math.round(t[1]+t[3]/2);
+              for(int stroke=0;stroke<CookingModel.CHOP_STROKES;stroke++){
+                if(stroke==2)capture("chop-"+app.cooking.dish+"-"+action.target);
+                check(!action.done(),"Each stroke cuts once");click(bx,by);
+              }
+              app.updateCookingState();
+            }else{
+              app.cooking.tick(action.duration/2,false);
+              capture("gesture-"+app.cooking.dish+"-"+action.source+"-"+action.target);
+              app.cooking.tick(action.duration-action.duration/2,false);app.updateCookingState();
+            }
           }
         }
       }
@@ -248,9 +263,12 @@ public class KitchenSmokeTest {
     // Entry cutscenes and a progress-only reset use actual button handlers.
     app.model.restoreProgress(31);app.screen=app.MENU;click(1100,465);
     check(app.screen==app.CUTSCENE&&app.introDestination==app.WORLD_SELECT&&app.introSeen,"First PLAY opens and records intro before world selection");
-    app.finishCutscene();click(220,300);check(app.screen==app.CUTSCENE&&app.introDestination==app.LEVEL_SELECT,"Level 1 replay opens intro");
+    app.finishCutscene();click(220,300);check(app.screen==app.LEVEL_SELECT,"Level 1 PLAY skips the intro once it has been seen");
+    app.screen=app.WORLD_SELECT;click(240,599);check(app.screen==app.CUTSCENE&&app.introDestination==app.LEVEL_SELECT,"WATCH STORY replays the intro on request");
     app.finishCutscene();app.screen=app.WORLD_SELECT;click(620,300);
-    check(app.screen==app.ENDING_MOVIE&&app.endingLevel==1,"Level 2 entry plays Level 1 ending first");app.finishEndingMovie();
+    check(app.screen==app.ENDING_MOVIE&&app.endingLevel==1&&app.endingSeen[1],"First Level 2 entry plays the Level 1 ending once");app.finishEndingMovie();
+    app.screen=app.WORLD_SELECT;click(620,300);check(app.screen==app.COOK_SELECT,"Later Level 2 entries go straight to the dishes");
+    app.screen=app.WORLD_SELECT;click(640,599);check(app.screen==app.ENDING_MOVIE&&app.endingLevel==1,"WATCH STORY replays the Level 1 ending");app.finishEndingMovie();
     app.screen=app.CUSTOMIZE;app.wardrobeTab=1;click(350,300);check(app.screen==app.CUTSCENE,"Maps Level 1 opens intro");app.finishCutscene();
     app.screen=app.CUSTOMIZE;click(650,300);check(app.screen==app.ENDING_MOVIE,"Maps Level 2 opens previous ending");app.finishEndingMovie();
     for(int selector:new int[]{app.LEVEL_SELECT,app.COOK_SELECT,app.LEVEL3_ENTRY}){

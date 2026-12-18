@@ -82,7 +82,7 @@ public class CriticalFixesTest {
     release(x,y);
     check(app.kitchenHeld.isEmpty()&&app.toastUntil==0,"A click without a drag returns the item without an error");
     app.openKitchenStorage(1);press(x,y);drag(x+200,y-120);release(x+200,y-120);
-    check(app.toastUntil>0&&app.toast.equals("Follow the highlighted cooking action."),"A real drag to the wrong place still explains the mistake");
+    check(app.toastUntil>0&&app.toast.equals("Almost! Drop it on the gold outline."),"A real drag of the right item to the wrong place explains the mistake");
   }
   public static void main(String[] args)throws Exception{
     app=new TestSketch();Files.createDirectories(out);

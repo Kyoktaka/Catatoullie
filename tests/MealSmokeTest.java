@@ -62,7 +62,10 @@ public class MealSmokeTest {
   click(150,40);check(!app.mealLists,"Task hides papers");click(150,40);check(app.mealLists,"Task restores papers");
   for(MealModel.Dish dish:MealModel.Dish.values()){pick(dish,true);release(620,600);check(app.meal.top()==dish,"Push "+dish);capture("stack-"+dish);}
   check(app.meal.phase==MealModel.Phase.EATING&&app.meal.size()==5,"Same stack enters eating");time=app.meal.remainingMs;app.updateMeal(90000);check(app.meal.remainingMs==time,"Eating untimed");capture("09-full-stack");
-  press(620,681);check(app.mealHeld==null&&app.meal.size()==5&&app.meal.hearts==1,"Exposed lower plate cannot be removed and costs one heart");release(825,410);check(app.meal.hearts==1&&app.meal.size()==5,"Release cannot repeat lower-plate penalty");
+  press(620,681);check(app.mealHeld==null&&app.mealBlocked!=null&&app.meal.size()==5&&app.meal.hearts==2,"Pressing an exposed lower plate keeps it in the stack without a penalty");
+  release(620,681);check(app.mealBlocked==null&&app.meal.hearts==2&&app.toast.equals("Top plate first! Grab the plate on top."),"A plain click on a lower plate only shows a hint");capture("lower-plate-hint");
+  press(620,681);release(825,410);check(app.mealHeld==null&&app.meal.size()==5&&app.meal.hearts==1,"Pulling a lower plate costs one heart and leaves the stack");
+  release(825,410);check(app.meal.hearts==1&&app.meal.size()==5,"Release cannot repeat lower-plate penalty");
   for(int i=4;i>=0;i--){MealModel.Dish dish=MealModel.Dish.values()[i];pick(dish,false);release(825,410);check(app.meal.size()==i&&app.meal.eaten==5-i,"Pop "+dish);capture("eat-"+dish);press(620,600);check(app.mealHeld==null,"Animation blocks second input");app.updateMeal(i==0?2200:800);}
   check(app.meal.completed&&app.meal.bestStars==1,"Finish persists remaining-heart rating");app.finaleStarted=app.millis()-1000;capture("19-final");
   check(app.campaignComplete(),"Finale requires all three levels complete");

@@ -23,9 +23,9 @@ order to unlock each next dish. Completed dishes remain replayable.
   its source item and opens the appropriate Equipment, Ingredients, or Prepared tab.
 - Click and hold an item card, drag it to the gold outline, and release. The item
   follows the mouse. An invalid drop returns it to storage without progress.
-- Pick up a placed utensil directly from the counter or cookware; it does not need to be fetched again. Drag a knife, spoon, brush, or fork to its highlighted work surface once and release. A short animation completes the action automatically: stirring, brushing, chopping, whisking, or sealing. Wait for the progress bar to finish before the next action.
-- Place cookware on the stove, add its ingredients, then press **HEAT** when
-  instructed. Cooking takes 2.5 seconds and displays progress and steam.
+- Pick up a placed utensil directly from the counter or cookware; it does not need to be fetched again. Drag a spoon, brush, or fork to its highlighted work surface once and release. A short animation completes stirring, brushing, whisking, or sealing. The cat's paw holds the tool by its handle while it works. Wait for the progress bar to finish before the next action.
+- Chopping is done by hand. Drag the knife to the board, then click the board (or press Space) five times. Each click is one cut: the knife drops, crumbs fly, and a dot fills. The fifth cut finishes the action. Waiting does nothing.
+- Heating uses the stove itself. Place cookware on the stove and add its ingredients. When the instruction says so, click the stove to open its close-up, then press the red power button. The burner glows, the readout counts down, and the close-up shuts on its own when cooking ends (2.5 seconds). The main view keeps the glow, steam, and a COOKING... bar. There is no HEAT shortcut button.
 - Prepared food stays in fixed, separate trays behind the chopping board. Pick it up directly from its highlighted tray; the right panel does not duplicate those items.
   Temporary cookware and work surfaces reset after each major stage.
 - The work area and serving area sit on the foreground counter. Sink actions
@@ -317,3 +317,10 @@ The five-page tutorial now introduces storage, practices opening the cupboard an
 Storage polygons are traced on the supplied 2012 x 1258 kitchen background. The backdrop, hover outlines, click regions, sink, and stove share one cached cover transform. The fridge polygon follows its visible door and excludes the foreground counter; the cupboard follows its sloping top edge. The preparation rack takes pointer priority over storage behind it, and heating takes priority over picking up a pan. This geometry applies to every dish and tutorial view.
 
 Options uses four evenly spaced rows with shared drawing/input positions. The seven language buttons are replaced by one dropdown displaying native language names. The dropdown supports mouse selection, arrow-key navigation, Enter selection, Escape dismissal, and outside-click dismissal without changing underlying sliders. Existing saved language and audio settings remain compatible.
+
+## Round 2 revision (December 2026)
+
+- **Stove.** The main-view HEAT button is gone. A HEAT step now needs two physical actions: click the stove to open the close-up (`KitchenStove.pde`), then press its power button. Clicking the stove never heats by itself. The close-up shows the cookware from above, a glowing coil, a countdown readout, and a progress bar, and it closes 0.8 s after cooking ends.
+- **Chopping.** `CookingModel` knife gestures no longer finish on a timer. `chop()` adds one of `CHOP_STROKES` (5) cuts; the last cut finishes the action. Clicking the board or pressing Space calls it.
+- **Arm.** The kitchen paw hangs from a shoulder below the screen that slides to follow the pointer (`KitchenHand.pde`), so the arm stays short. A far reach tiles the coat's own forearm fur instead of stretching one image, so stripes keep their size. The paw and forearm use the selected coat.
+- **Story.** The Level 2 ending plays automatically only the first time; afterwards NEXT LEVEL and the Level 3 card go straight in. WATCH STORY on each card in the world map replays it.
