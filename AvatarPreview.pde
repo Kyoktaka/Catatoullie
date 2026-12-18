@@ -35,6 +35,8 @@ void finishAvatarDrag(){
   if(abs(mouseX-avatarPressX)<5)avatarHop(true);
 }
 void rotationHint(float cx,float y){label("DRAG TO TURN",cx,y,12,CREAM);}
+// Screens that animate the cat themselves draw their own ground shadow.
+boolean avatarShadow=true;
 void catPreview(float cx,float bottom,float h){
   boolean alive=liveFrame()&&vfxAmount>0;
   float hopY=0,squashX=1,squashY=1,lean=0,breathe=1;
@@ -43,7 +45,7 @@ void catPreview(float cx,float bottom,float h){
     lean=avatarLean;breathe=1+.012*sin(avatarIdleMs*.0042)*vfxAmount;
     // Contact shadow shrinks while the cat is in the air.
     float air=constrain(-hopY/(h*.12),0,1);
-    pushStyle();noStroke();fill(0,70*(1-.5*air));ellipse(cx,bottom-3,h*.62*(1-.25*air),h*.075*(1-.25*air));popStyle();
+    if(avatarShadow){pushStyle();noStroke();fill(0,70*(1-.5*air));ellipse(cx,bottom-3,h*.62*(1-.25*air),h*.075*(1-.25*air));popStyle();}
     pushMatrix();translate(cx,bottom);rotate(lean);scale(squashX,squashY*breathe);translate(-cx,-bottom+hopY);
   }
   float yaw=avatarYaw;int first=floor(yaw);float blend=yaw-first;

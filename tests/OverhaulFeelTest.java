@@ -49,6 +49,23 @@ public class OverhaulFeelTest {
     app.resetPaws();
   }
 
+  /** Round 2: the held item must follow the pointer anywhere on screen; the old clamps pinned it to the bin wall, which felt like a frozen mouse. */
+  static void checkFreeDragOutsideCan(){
+    app.model.restoreProgress(31);app.beginMission(1);app.model.beginSearch();app.screen=app.GAME;app.paused=false;app.showHelp=false;app.lastTick=app.millis();
+    GameModel.Item top=app.model.top();
+    press(Math.round(app.pawX[0]),Math.round(app.pawY[0]));move(640,357);
+    check(app.heldItem==top,"Paw grabs the pile top for the free-drag check");
+    move(120,705);
+    check(Math.abs(app.heldPawX()-120)<30&&Math.abs(app.heldPawY()-705)<30,"Held item reaches the lower-left corner instead of stopping at the bin wall: "+app.heldPawX()+","+app.heldPawY());
+    check(app.heldOutsideDropZones(),"Outside the can and COLLECT is reported as no drop zone");
+    paint("held-outside-can",()->app.drawGame());
+    move(1250,60);
+    check(Math.abs(app.heldPawX()-1250)<30&&Math.abs(app.heldPawY()-60)<30,"Held item reaches the upper-right corner: "+app.heldPawX()+","+app.heldPawY());
+    release(1250,60);
+    check(app.heldItem==top&&app.heldPawX()<996&&app.heldPawY()<=640,"Item dropped outside settles back inside the bin: "+app.heldPawX()+","+app.heldPawY());
+    app.resetPaws();
+  }
+
   /** macOS reports the main Enter key as RETURN; it must skip like ENTER and SPACE. */
   static void checkKeyboardSkips(){
     char[] keys={PApplet.ENTER,PApplet.RETURN,' '};
@@ -149,7 +166,7 @@ public class OverhaulFeelTest {
     app.width=1280;app.height=720;app.g=new PGraphicsJava2D();app.g.setParent(app);app.g.setPrimary(false);app.g.setSize(1280,720);
     app.g.beginDraw();app.uiFont=app.createFont("Arial",18,true);app.headingFont=app.createFont("Arial Bold",28,true);app.g.endDraw();
     app.loadAssets();app.g.beginDraw();app.initLanguages();app.g.endDraw();
-    checkHeldOverCollect();checkKeyboardSkips();checkParticles();checkLiveOnlyFeel();checkToastTone();checkSoundEffects();checkReadableSensitivity();checkResultScreens();
+    checkHeldOverCollect();checkFreeDragOutsideCan();checkKeyboardSkips();checkParticles();checkLiveOnlyFeel();checkToastTone();checkSoundEffects();checkReadableSensitivity();checkResultScreens();
     System.out.println("OverhaulFeelTest passed: "+checks+" checks; screenshots in "+out);
   }
 }

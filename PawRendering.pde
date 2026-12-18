@@ -29,6 +29,25 @@ PImage pawPart(int which,int part){
   }
   return coatedPawParts[coat][which][part];
 }
+// The forearm keeps its fur at natural scale. A short reach stretches it slightly;
+// a long reach repeats the fur, mirroring every other copy so the stripes join
+// without a seam, instead of smearing one copy along the whole arm.
+void drawForearm(PImage arm,float size,float len){
+  float top=-len+80*size,span=len-80*size;
+  if(span<=arm.height*size*1.2){image(arm,-130*size,top,260*size,span);return;}
+  // The last rows of the forearm art are a pale cut edge. Tiles skip them, or
+  // two mirrored edges would meet and draw a light stripe across the fur.
+  int source=max(1,arm.height-3);float tile=source*size;
+  float y=top;int k=0;
+  while(y<0&&k<40){
+    float h=min(tile,-y);int rows=max(1,min(source,round(h/size)));
+    // Each copy overlaps the next by a pixel so no seam line shows between them.
+    float drawn=h<tile?h:h+1.5;
+    if(k%2==0)image(arm,-130*size,y,260*size,drawn,0,0,arm.width,rows);
+    else{pushMatrix();translate(0,y+drawn);scale(1,-1);image(arm,-130*size,0,260*size,drawn,0,source-rows,arm.width,source);popMatrix();}
+    y+=h;k++;
+  }
+}
 // The curled toes pass in front of the item; the palm and forearm stay behind it.
 void drawPawGripFront(int which,float x,float y,float baseX,float baseY,float size){
   PImage fingers=pawPart(which,2);if(fingers==null)return;
@@ -58,7 +77,7 @@ void drawPawBack(int which,float x,float y,float baseX,float baseY,float size,fl
   PImage palm=pawPart(which,0),arm=pawPart(which,1);if(palm==null)return;
   float len=max(100,dist(x,y,baseX,baseY));
   pushMatrix();translate(baseX,baseY);rotate(atan2(y-baseY,x-baseX)+HALF_PI);
-  image(arm,-130*size,-len+80*size,260*size,len-80*size);
+  drawForearm(arm,size,len);
   if(abs(squash-1)<.002)image(palm,-130*size,-len-65*size,260*size,147*size);
   else{
     // Keep the wrist joint fixed so the forearm never separates from the pad.
@@ -73,11 +92,14 @@ void drawHeldPaw(int which,float x,float y,float baseX,float baseY,float size,PI
   if(front)drawPawGripFront(which,gx,gy,baseX,baseY,size);
   else drawPawBack(which,gx,gy,baseX,baseY,size);
 }
-// Over COLLECT the held item follows the paw out of the bin, so the player sees
-// what they are about to drop. Everywhere else it stays inside the bin walls.
-boolean heldOverCollect(){return heldItem!=null&&holdingPaw>=0&&activePaw==holdingPaw&&overCollect(pawX[holdingPaw],pawY[holdingPaw]);}
-float heldPawX(){float x=pawX[holdingPaw]+heldOffsetX;return heldOverCollect()?x:ingredientPlaceX(heldItem,x);}
-float heldPawY(){float y=pawY[holdingPaw]+heldOffsetY;return heldOverCollect()?y:ingredientPlaceY(heldItem,y);}
+// While the paw is being dragged the held item stays under it everywhere, including over
+// COLLECT and outside the can. Once released it settles back inside the bin walls.
+boolean heldDragging(){return heldItem!=null&&holdingPaw>=0&&activePaw==holdingPaw;}
+boolean heldOverCollect(){return heldDragging()&&(overCollect(pawX[holdingPaw],pawY[holdingPaw])||overCollect(mouseX,mouseY));}
+// True while a dragged item sits where releasing it would do nothing.
+boolean heldOutsideDropZones(){return heldDragging()&&!heldOverCollect()&&!insideTrash(pawX[holdingPaw],pawY[holdingPaw]);}
+float heldPawX(){float x=pawX[holdingPaw]+heldOffsetX;return heldDragging()?x:ingredientPlaceX(heldItem,x);}
+float heldPawY(){float y=pawY[holdingPaw]+heldOffsetY;return heldDragging()?y:ingredientPlaceY(heldItem,y);}
 // A settled (released or rejected) item always returns inside the bin.
 void settleHeldPaw(){
   if(heldItem==null||holdingPaw<0)return;

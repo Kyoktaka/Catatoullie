@@ -2,6 +2,8 @@
 
 This pass keeps every existing mechanic, hit area, save format and asset, and layers responsiveness, feedback and a cohesive UI on top. All 13 automated suites pass (about 24,570 checks), including the new `OverhaulFeelTest`.
 
+A second round of fixes, made after play-testing, is described in [Round 2](#round-2-play-test-fixes) at the end.
+
 ## What does not apply, and what replaced it
 
 Cattaoullie is a mouse-driven 2D drag puzzle with a fixed camera. Coyote time, jump buffering, dashes, camera follow and 3D have nothing to attach to, so none were added. The equivalents that matter for a drag game were added instead: smoothed paw following, forgiving drop areas, hitstop on success, squash and stretch on grab and release, and an idle hint when the player stalls.
@@ -89,3 +91,53 @@ Git metadata (`.gitattributes`, `.gitignore`) was left untouched.
 - Sound effects are checked at the sample level (audible, unclipped, finite, muted by the effects slider). Nobody has listened to them.
 - The intro and ending videos were not decoded here; the illustrated fallback was used. Run `./test-video.ps1` on Windows for playback.
 - The cat's tail and whiskers are part of the raster art and are not animated separately.
+
+## Round 2: play-test fixes
+
+All 13 suites pass again after this round (24,769 checks). Level 1 dragging was also checked live under a virtual display with real OS mouse events.
+
+### Bugs fixed and root causes
+
+1. **Level 1 drag "froze" outside the can.** Frames were steady (about 17 ms). The cause was clamping: the held item was clamped inside the can and the paw was clamped to y 132..634, so beyond those edges the item stopped while the pointer kept going. It looked like a frozen mouse. While dragging, the paw and item now follow the pointer anywhere on screen (`movePaw`, `heldPawX/Y`). Outside the can and COLLECT the item turns see-through with a coral × and the hint says where to drop. A released item still settles back inside the can. The grab offset also glides to zero, so the item sits under the pointer instead of about 100 px away.
+2. **Intro repeated every time Level 1 was opened.** World select replayed the intro on every Level 1 entry. The intro now plays only the first time (saved). Level 2 and Level 3 entry stories work the same way (`level1EndingSeen`, `level2EndingSeen` in the save). Each world card has a WATCH STORY button to replay its story. Reset Progress clears all three.
+3. **Cat and trash can overlapped on the loading screen.** The loading screen drew the cat on top of an opening can. It now shows only the selected cat, with its hat and accessory, hopping in a soft spotlight.
+4. **Level 2 stove could be lit with one click.** A HEAT button on the main view and a click anywhere on the stove both started heating. The HEAT button is gone. Clicking the stove opens a close-up (`KitchenStove.pde`), and only its power button lights the burner.
+5. **Level 2 chopping finished by itself.** Knife gestures ran on a 0.9 s timer like stirring. Chopping is now five cuts, each a click on the board or Space (`CookingModel.chop()`). Waiting does nothing.
+6. **Level 2 arm overstretched.** One forearm image was stretched from a fixed shoulder to wherever the paw went. The shoulder now slides below the screen to follow the pointer, so the arm stays short. A long reach tiles the coat's own fur instead of stretching it, skipping the pale cut edge so no stripe shows at joins. The paw holds each tool by its handle. The paw and forearm use the selected coat in Level 2 and Level 3.
+7. **Level 3 accidental click cost a heart.** Pressing any visible part of a lower plate removed a heart at once, even on a near miss of the top plate. Now a plain click wobbles the plate and shows "Top plate first!"; only pulling it away costs a heart.
+8. **Level 3 lock covered the eating list.** The lock sat over two dish names. The locked list is now veiled, with the lock and "Unlocks after stacking" centred. The next dish to stack or eat has a gold bar.
+
+### Files
+
+| File | Change |
+| --- | --- |
+| `KitchenStove.pde` (new) | Stove close-up: zoom-in, top-down cookware, burner glow, power button, countdown, auto-close; board chopping and its feedback; main-view burner glow and COOKING... bar. |
+| `KitchenHand.pde` | Sliding shoulder; `drawPawWithTool` holds each utensil by its handle. |
+| `KitchenActions.pde` | Knife gesture draws hand chopping; other tools use the gripping paw. |
+| `KitchenScreens.pde` | HEAT button removed; stove click opens the close-up; board click chops; clearer instructions and reject messages; WATCH STORY buttons; `openWorld()` plays each story once. |
+| `KitchenNavigation.pde` | Stove input routed to the close-up. |
+| `CookingModel.java` | `CHOP_STROKES`, `chop()`, `choppingByHand()`; knife gestures never finish on a timer. |
+| `ScavengeScreens.pde` | Free drag in Level 1; drop hint; loading screen without the can; Space chops in the kitchen. |
+| `PawRendering.pde` | Unclamped held item while dragging; `heldOutsideDropZones()`; tiled forearm. |
+| `PawFeel.pde` | Ghosted item and × badge outside drop zones. |
+| `AvatarPreview.pde` | Optional preview shadow, so the loading hop draws its own. |
+| `Catatoullie.pde`, `ProgressScreens.pde`, `EndingMedia.pde` | `endingSeen` saved, set on first play, cleared on reset. |
+| `MealScreens.pde`, `InputTiming.pde` | Lower-plate hint and drag-only penalty; next-dish bar; veiled locked list. |
+| `data/languages.json` | 21 new strings in all six languages. |
+| `tests/*` | `CookingModelTest`, `KitchenSmokeTest`, `UiFixesTest`, `MealSmokeTest`, `CriticalFixesTest`, `OverhaulFeelTest` updated for the new rules, with new checks for each fix. |
+| `LEVEL2.md`, `LEVEL3.md`, `README.md` | Controls and rules above. |
+
+### How to test
+
+- Menu, then PLAY: the intro plays once. Choose the Level 1 card again: it goes straight to the cans. WATCH STORY under the card replays it.
+- Pick a can: the loading screen shows only your cat.
+- Level 1: grab an item and drag it to each screen corner and onto COLLECT. It stays under the pointer the whole way. Release outside: it settles back in the can.
+- Level 2: at a HEAT step, the main view has no HEAT button. Click the stove, press the red button, and watch the countdown. At a knife step, drag the knife to the board and click it five times (or press Space).
+- Level 2 with each coat: the paw and arm match the coat, and the arm stays short when you reach across the kitchen.
+- Level 3 eating: click a lower plate. It wobbles and a hint appears; hearts stay. Drag it away: one heart is lost.
+- Automated: `./test-model.ps1` and `./test-sketch.ps1`.
+
+### Limits
+
+- Same as above: not run in the Windows Processing IDE, sounds not heard by ear, videos not decoded here.
+- The selected hat is not drawn on the painted Level 3 cat. That art has no hat anchor, and a guessed overlay would look pasted on.

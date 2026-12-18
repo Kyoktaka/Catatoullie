@@ -311,6 +311,174 @@
     "NOUVEAU RECORD !",
     "НОВЫЙ РЕКОРД!"
   ],
+  "Almost! Drop it on the gold outline.": [
+    "Malapit na! Ilapag ito sa gintong balangkas.",
+    "¡Casi! Suéltalo en el contorno dorado.",
+    "差一点！把它放到金色轮廓上。",
+    "Quasi! Lascialo sul contorno dorato.",
+    "Presque ! Dépose-le sur le contour doré.",
+    "Почти! Отпусти на золотом контуре."
+  ],
+  "CHOP! Click or press Space.": [
+    "HIWA! I-click o pindutin ang Space.",
+    "¡CORTA! Haz clic o pulsa Espacio.",
+    "切！点击或按空格键。",
+    "TAGLIA! Clicca o premi Spazio.",
+    "COUPE ! Clique ou appuie sur Espace.",
+    "РЕЖЬ! Кликни или нажми Пробел."
+  ],
+  "Click the board to chop: {0} / {1}": [
+    "I-click ang sangkalan para humiwa: {0} / {1}",
+    "Haz clic en la tabla para cortar: {0} / {1}",
+    "点击砧板切菜：{0} / {1}",
+    "Clicca il tagliere per tagliare: {0} / {1}",
+    "Clique sur la planche pour couper : {0} / {1}",
+    "Кликай по доске, чтобы резать: {0} / {1}"
+  ],
+  "Click the chopping board to chop.": [
+    "I-click ang sangkalan para humiwa.",
+    "Haz clic en la tabla de cortar para cortar.",
+    "点击砧板来切。",
+    "Clicca il tagliere per tagliare.",
+    "Clique sur la planche à découper pour couper.",
+    "Кликни по разделочной доске, чтобы резать."
+  ],
+  "Click the stove, then press its power button.": [
+    "I-click ang kalan, saka pindutin ang power button nito.",
+    "Haz clic en la estufa y pulsa su botón de encendido.",
+    "点击炉灶，然后按下电源按钮。",
+    "Clicca il fornello, poi premi il pulsante di accensione.",
+    "Clique sur la cuisinière, puis appuie sur son bouton marche.",
+    "Кликни по плите, затем нажми кнопку включения."
+  ],
+  "Cooking on the stove. Wait for the burner to finish.": [
+    "Niluluto sa kalan. Hintaying matapos ang burner.",
+    "Cocinando en la estufa. Espera a que termine el quemador.",
+    "正在炉灶上烹饪。请等待炉火结束。",
+    "In cottura sul fornello. Aspetta che il fuoco finisca.",
+    "Cuisson sur la cuisinière. Attends que le brûleur termine.",
+    "Готовится на плите. Дождись, пока конфорка закончит."
+  ],
+  "Cooking... the burner turns off when it is done.": [
+    "Nagluluto... papatay ang burner kapag tapos na.",
+    "Cocinando... el quemador se apaga al terminar.",
+    "烹饪中……完成后炉火会自动关闭。",
+    "In cottura... il fuoco si spegne quando ha finito.",
+    "Cuisson... le brûleur s'éteint une fois terminé.",
+    "Готовится... конфорка выключится, когда всё будет готово."
+  ],
+  "DONE": [
+    "TAPOS",
+    "LISTO",
+    "完成",
+    "FATTO",
+    "FINI",
+    "ГОТОВО"
+  ],
+  "Done! The burner turned off.": [
+    "Tapos na! Namatay na ang burner.",
+    "¡Listo! El quemador se apagó.",
+    "完成！炉火已关闭。",
+    "Fatto! Il fuoco si è spento.",
+    "Fini ! Le brûleur s'est éteint.",
+    "Готово! Конфорка выключилась."
+  ],
+  "Drag the knife to the board.": [
+    "I-drag ang kutsilyo sa sangkalan.",
+    "Arrastra el cuchillo a la tabla.",
+    "把刀拖到砧板上。",
+    "Trascina il coltello sul tagliere.",
+    "Fais glisser le couteau sur la planche.",
+    "Перетащи нож на доску."
+  ],
+  "Drag {0} to {1}, then click to chop.": [
+    "I-drag ang {0} sa {1}, saka i-click para humiwa.",
+    "Arrastra {0} a {1} y haz clic para cortar.",
+    "把{0}拖到{1}，然后点击切菜。",
+    "Trascina {0} su {1}, poi clicca per tagliare.",
+    "Fais glisser {0} sur {1}, puis clique pour couper.",
+    "Перетащи {0} на {1}, затем кликай, чтобы резать."
+  ],
+  "Not that one yet. Follow the highlighted cooking action.": [
+    "Hindi pa iyan. Sundin ang naka-highlight na hakbang.",
+    "Todavía no. Sigue la acción de cocina resaltada.",
+    "还不是这个。请按照高亮的烹饪步骤操作。",
+    "Non ancora. Segui l'azione di cucina evidenziata.",
+    "Pas encore celui-là. Suis l'action de cuisine en surbrillance.",
+    "Пока не это. Следуй подсвеченному действию."
+  ],
+  "OFF": [
+    "PATAY",
+    "APAGADO",
+    "关",
+    "SPENTO",
+    "ÉTEINT",
+    "ВЫКЛ"
+  ],
+  "Open the stove": [
+    "Buksan ang kalan",
+    "Abre la estufa",
+    "打开炉灶",
+    "Apri il fornello",
+    "Ouvre la cuisinière",
+    "Открой плиту"
+  ],
+  "Press the red power button to turn on the burner.": [
+    "Pindutin ang pulang power button para buksan ang burner.",
+    "Pulsa el botón rojo para encender el quemador.",
+    "按下红色电源按钮点燃炉火。",
+    "Premi il pulsante rosso per accendere il fuoco.",
+    "Appuie sur le bouton rouge pour allumer le brûleur.",
+    "Нажми красную кнопку, чтобы включить конфорку."
+  ],
+  "Put the cookware on the stove first.": [
+    "Ilagay muna ang lutuan sa kalan.",
+    "Pon primero el recipiente en la estufa.",
+    "先把炊具放到炉灶上。",
+    "Metti prima la pentola sul fornello.",
+    "Pose d'abord l'ustensile sur la cuisinière.",
+    "Сначала поставь посуду на плиту."
+  ],
+  "The burner is already on.": [
+    "Nakabukas na ang burner.",
+    "El quemador ya está encendido.",
+    "炉火已经点着了。",
+    "Il fuoco è già acceso.",
+    "Le brûleur est déjà allumé.",
+    "Конфорка уже включена."
+  ],
+  "The burner is off.": [
+    "Patay ang burner.",
+    "El quemador está apagado.",
+    "炉火已关闭。",
+    "Il fuoco è spento.",
+    "Le brûleur est éteint.",
+    "Конфорка выключена."
+  ],
+  "Top plate first! Grab the plate on top.": [
+    "Unahin ang nasa itaas! Kunin ang pinakaibabaw na plato.",
+    "¡Primero el plato de arriba! Toma el de encima.",
+    "先拿最上面的盘子！",
+    "Prima il piatto in cima! Prendi quello sopra.",
+    "D'abord l'assiette du dessus ! Prends celle du haut.",
+    "Сначала верхняя тарелка! Бери ту, что сверху."
+  ],
+  "Unlocks after stacking": [
+    "Mabubuksan pagkatapos magpatong",
+    "Se desbloquea tras apilar",
+    "堆叠完成后解锁",
+    "Si sblocca dopo l'impilamento",
+    "Se débloque après l'empilement",
+    "Откроется после укладки"
+  ],
+  "WATCH STORY": [
+    "PANOORIN ANG KUWENTO",
+    "VER HISTORIA",
+    "观看故事",
+    "GUARDA LA STORIA",
+    "VOIR L'HISTOIRE",
+    "СМОТРЕТЬ ИСТОРИЮ"
+  ],
   "EARNED": [
     "NAKUHA NA",
     "CONSEGUIDO",

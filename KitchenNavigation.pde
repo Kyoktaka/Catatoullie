@@ -95,11 +95,7 @@ void drawKitchenNote(){
   button("CLOSE",926,100,150,44,true);popStyle();
 }
 boolean kitchenSpatialMouse(){
-  if(kitchenStove){
-    if(hit(1005,116,155,44))kitchenStove=false;
-    else if(hit(535,510,210,54)){cooking.startHeat();kitchenStove=false;}
-    return true;
-  }
+  if(kitchenStove)return kitchenStoveMouse();
   if(kitchenNote){if(hit(926,100,150,44))kitchenNote=false;return true;}
   if(kitchenStorage>=0){
     if(hit(1005,116,155,44)){kitchenStorage=-1;return true;}
@@ -115,11 +111,6 @@ boolean kitchenSpatialMouse(){
   return false;
 }
 
-void drawKitchenStove(){
-  if(!stoveCloseupAttempted){stoveCloseupAttempted=true;stoveCloseup=asset("LEVEL2/Cook-ware/stove_clicked.jpg");}
-  pushStyle();noStroke();fill(INK,190);rect(0,0,GAME_WIDTH,GAME_HEIGHT);containImage(stoveCloseup,290,130,700,450);
-  button("CLOSE",1005,116,155,44,true);button("HEAT",535,510,210,54,true);popStyle();drawKitchenRightHand(920,585);
-}
 
 // Pill buttons for result screens: same lip-and-lift language as button().
 void victoryButton(String text,float x,float y,float w,float h,boolean enabled){

@@ -1,14 +1,14 @@
 # Level 3: Full Course Meal
 
-Open `Catatoullie.pde` in Processing 4, Java mode, with the Processing Video library installed. Run the sketch. Complete all five dishes in Level 2, then choose NEXT LEVEL. The existing Level 2 ending plays once for that entry; finishing or skipping it opens the Level 3 quest. Level 3 is also available through Levels and Maps after Level 2 completion. A retry never replays the cutscene.
+Open `Catatoullie.pde` in Processing 4, Java mode, with the Processing Video library installed. Run the sketch. Complete all five dishes in Level 2, then choose NEXT LEVEL. The Level 2 ending plays automatically the first time only; finishing or skipping it opens the Level 3 quest. Later entries skip it. WATCH STORY on the Level 3 card in the world map replays it. A retry never replays the cutscene.
 
 ## Controls and rules
 
 Click GAME! to start the 30-second stacking countdown. Drag Burger, Peach Mango Pie, Lumpia, Fried Chicken, then Spaghetti onto the central table stack. Each accepted drop performs one `Stack.push()`. Dropping elsewhere cancels freely; a wrong dish dropped onto the stack costs one heart. Already placed food cannot be duplicated.
 
-Once all five dishes are stacked, drag the top dish to the cat on the right. Eating uses `peek()` and `pop()` on that same stack, in reverse order. Lower plates cannot be removed. Clicking an exposed lower plate costs one heart. Each feed locks input during its animation. There is no eating timer.
+Once all five dishes are stacked, drag the top dish to the cat on the right. Eating uses `peek()` and `pop()` on that same stack, in reverse order. Lower plates cannot be removed. Pressing an exposed lower plate makes it wobble in place. Releasing without moving shows a "Top plate first!" hint and costs nothing; trying to pull it away (moving 18 px or more) costs one heart. Each feed locks input during its animation. There is no eating timer.
 
-The task button toggles both papers. PAUSE or Escape suspends gameplay and the countdown. At zero hearts or timeout, TRY AGAIN resets only the attempt. The final feeding fades into the supplied fat-cat scene, then LEVELS returns to selection. Completion and best stars (remaining hearts, maximum three) persist through the existing save system. Reset Progress clears all three levels while preserving wardrobe rewards.
+The next dish to stack or eat has a soft gold bar on its paper. The eating paper stays veiled, with a lock and "Unlocks after stacking", until the stack is full. The task button toggles both papers. PAUSE or Escape suspends gameplay and the countdown. At zero hearts or timeout, TRY AGAIN resets only the attempt. The final feeding fades into the supplied fat-cat scene, then LEVELS returns to selection. Completion and best stars (remaining hearts, maximum three) persist through the existing save system. Reset Progress clears all three levels while preserving wardrobe rewards.
 
 ## Reference and artwork
 
