@@ -61,6 +61,3 @@ Progress and preferences save locally to `data/savegame.json`. This file, tempor
 
 Run `./test-model.ps1` and `./test-sketch.ps1` to check all three levels, reward rules, input handlers, persistence, translations, and offscreen rendering. Test saves stay under `tmp/`. Run `./test-video.ps1` for actual Movie decoding/playback, replay, skip, and disposal of both ending MP4s. `./test-performance.ps1 -Pacing` records rendering costs and hidden-window frame pacing. See [the optimization report](OPTIMIZATION_REPORT.md) for measurements and limits. Speaker output and extended manual play still need an interactive check.
 
-### Level 3: Full Course Meal
-
-Level 3 is playable after completing Level 2. See [LEVEL3.md](LEVEL3.md) for controls, Stack/LIFO rules, asset mapping, save behavior, tests, and implementation limitations.
